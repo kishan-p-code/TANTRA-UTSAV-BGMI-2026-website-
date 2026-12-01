@@ -23,7 +23,7 @@ window.TIMEVERSE_CONFIG = {
         4: "./Qrcode%20400.jpeg"
     },
     PAYMENT_QR_IMAGE_URL: "./Qrcode 400.jpeg",
-    UPI_ID: "kishanprajpati154@okhdfcbank",
+    UPI_ID: "sahilsingh272003-1@oksbi",
     PAYEE_NAME: "Tantra Utsav - BATTLE BEYOND TIME",
     REGISTRATION_FEE_TEXT: "₹100 per person (₹400 per 4-member squad)",
 
