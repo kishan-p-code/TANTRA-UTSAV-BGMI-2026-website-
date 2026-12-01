@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battle Beyond Time (BGMI) 2026 | Tantra Utsav</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-page: #0a0e13;
+    --bg-card: #111821;
+    --bg-subtle: #0d131a;
+    --primary: #f5a623;
+    --primary-hover: #ffb94d;
+    --primary-soft: rgba(245,166,35,.12);
+    --text-main: #f1f5f9;
+    --text-secondary: #aeb9c7;
+    --text-muted: #7d8a9a;
+    --border: #243040;
+    --whatsapp: #16a34a;
+    --whatsapp-hover: #15803d;
+    --zone: #2f80ff;
+    --radius: 4px;
+    --shadow: 0 8px 24px rgba(0,0,0,.45);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Rajdhani', 'Inter', sans-serif;
+    font-size: 1.05rem;
+    background-color: var(--bg-page);
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--text-main);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+a { text-decoration: none; color: inherit; transition: all .15s ease; }
+
+/* Animations */
+@keyframes slow-spin { 100% { transform: rotate(360deg); } }
+@keyframes slow-spin-reverse { 100% { transform: rotate(-360deg); } }
+@keyframes portal-spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes blink { 50% { opacity: .35; } }
+@keyframes creature-left { 0%,20%,100% { transform: rotate(0deg); } 8%,12% { transform: rotate(30deg); } }
+@keyframes creature-right { 0%,20%,100% { transform: rotate(0deg); } 8%,12% { transform: rotate(-60deg); } }
+
+.gear { position: absolute; font-size: 9rem; line-height: 1; color: rgba(245,166,35,.07); pointer-events: none; user-select: none; z-index: 0; }
+.gear-1 { top: -28px; left: 4%; animation: slow-spin 26s linear infinite; }
+.gear-2 { bottom: -36px; right: 4%; font-size: 11rem; animation: slow-spin-reverse 34s linear infinite; }
+
+/* Blue-zone ring */
+.time-portal {
+    position: absolute; top: 50%; left: 50%; width: 520px; height: 520px;
+    border-radius: 50%; border: 1.5px dashed rgba(47,128,255,.35);
+    pointer-events: none; z-index: 0; animation: portal-spin 60s linear infinite;
+}
+.time-portal::before { content: ''; position: absolute; inset: 34px; border-radius: 50%; border: 1.5px dotted rgba(47,128,255,.3); }
+.time-portal::after {
+    content: ''; position: absolute; top: 50%; left: 50%; width: 2px; height: 150px;
+    background: linear-gradient(to top, rgba(47,128,255,.4), transparent);
+    transform-origin: bottom center; transform: translate(-50%, -100%);
+}
+
+/* Hero */
+.hero {
+    position: relative; overflow: hidden; text-align: center; padding: 64px 20px 56px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(245,166,35,.14), transparent 60%), #0d131a;
+    border-bottom: 2px solid var(--primary);
+    display: flex; flex-direction: column; align-items: center;
+}
+.hero > *:not(.gear):not(.time-portal) { position: relative; z-index: 2; }
+
+.college-header-bar { width: 100%; max-width: 1020px; display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.header-logo { width: 78px; height: 78px; object-fit: contain; flex-shrink: 0; }
+.college-name { flex: 1; font-size: .8rem; color: var(--text-muted); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; max-width: 780px; }
+
+.fest-name {
+    display: inline-block; background: var(--primary-soft); color: var(--primary);
+    font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: 5px 14px; border: 1px solid rgba(245,166,35,.4); border-radius: 2px; margin-bottom: 16px;
+}
+.main-title {
+    font-family: 'Black Ops One', sans-serif; font-weight: 400; font-size: 3.2rem;
+    letter-spacing: .04em; line-height: 1.15; text-transform: uppercase; margin-bottom: 8px;
+    background: linear-gradient(180deg, #ffd27a, #f5a623 60%, #c77d0a);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 rgba(0,0,0,.6));
+}
+.subtitle { font-size: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--text-secondary); margin-bottom: 20px; }
+.theme-text {
+    font-size: 1rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 20px;
+    background: var(--bg-subtle); padding: 8px 18px; border: 1px solid rgba(245,166,35,.4); border-radius: 2px;
+}
+
+.bgmi-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 22px; }
+.bgmi-chips span {
+    background: #0b1118; border: 1px solid var(--border); border-bottom: 2px solid var(--primary);
+    padding: 6px 14px; font-weight: 700; font-size: .85rem; letter-spacing: .08em;
+}
+.zone-label { color: var(--zone); font-weight: 700; letter-spacing: .2em; font-size: .85rem; margin-bottom: 12px; animation: blink 1.6s steps(2) infinite; }
+
+/* Countdown */
+.countdown { display: flex; justify-content: center; gap: 14px; margin-bottom: 34px; flex-wrap: wrap; }
+.countdown-item {
+    background: #0b1118; border: 1px solid rgba(245,166,35,.35); padding: 14px 10px; border-radius: 2px;
+    width: 88px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.countdown-item:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(245,166,35,.15); }
+.countdown-number { font-family: 'Black Ops One', sans-serif; font-size: 1.75rem; color: var(--primary); line-height: 1.1; }
+.countdown-label { font-size: .75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: .08em; margin-top: 4px; }
+
+/* Buttons */
+.btn-group { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; padding: 12px 34px;
+    font-size: .95rem; font-weight: 700; color: #0a0e13; background: var(--primary);
+    text-transform: uppercase; letter-spacing: .1em; border: 0; cursor: pointer;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+.btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+.btn-whatsapp { background: var(--whatsapp); color: #fff; }
+.btn-whatsapp:hover { background: var(--whatsapp-hover); }
+
+/* Sections */
+.container { max-width: 980px; margin: 0 auto; padding: 40px 20px 56px; display: flex; flex-direction: column; gap: 44px; }
+.section-title {
+    text-align: center; font-size: 1.65rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em; margin-bottom: 22px;
+}
+.section-title::before, .section-title::after {
+    content: ''; display: inline-block; width: 36px; height: 3px; background: var(--primary);
+    vertical-align: middle; margin: 0 14px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.card, .venue-box, .timeline-content {
+    background: linear-gradient(180deg, #141c26, #0f161e);
+    border: 1px solid var(--border); border-left: 3px solid var(--primary);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.card { padding: 26px 28px; }
+.card h3 {
+    color: var(--primary); margin-bottom: 14px; font-size: 1.15rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .08em;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px;
+}
+.card p { color: var(--text-secondary); }
+.card ul { list-style: none; }
+.card ul li { margin-bottom: 10px; padding-left: 22px; position: relative; color: var(--text-secondary); }
+.card ul li:last-child { margin-bottom: 0; }
+.card ul li::before { content: '▸'; position: absolute; left: 2px; top: 0; color: var(--primary); font-weight: 700; }
+.card strong { color: var(--text-main); }
+.highlight-text { color: var(--primary); font-weight: 700; }
+.inline-link { color: var(--primary); font-weight: 700; text-decoration: underline; }
+.inline-link:hover { color: var(--primary-hover); }
+.reg-open-item { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); padding-left: 0 !important; }
+.reg-open-item::before { display: none; }
+
+/* Rules card: emoji creatures replace the old embedded images */
+.team-req-card { position: relative; }
+.team-req-card::before, .team-req-card::after {
+    position: absolute; top: -26px; font-size: 3rem; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0,0,0,.5));
+}
+.team-req-card::before { content: '🪂'; left: 8px; transform-origin: top left; animation: creature-left 12s infinite 3s; }
+.team-req-card::after { content: '🪖'; right: 8px; transform-origin: top right; animation: creature-right 12s infinite 9s; }
+
+/* Match plan */
+.loot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.loot { text-align: center; padding: 22px 14px; border-top: 3px solid var(--c, var(--primary)); }
+.loot .icon { font-size: 2.2rem; display: block; margin-bottom: 8px; }
+.loot h4 { text-transform: uppercase; letter-spacing: .08em; color: var(--c, var(--primary)); font-size: 1.1rem; }
+.loot p { font-size: .95rem; color: var(--text-secondary); }
+
+.chicken-banner {
+    text-align: center; padding: 26px 16px; margin-bottom: 20px; border: 1px dashed var(--primary);
+    background: repeating-linear-gradient(45deg, rgba(245,166,35,.06) 0 12px, transparent 12px 24px);
+    font-family: 'Black Ops One', sans-serif; font-size: 1.6rem; color: var(--primary); letter-spacing: .06em;
+}
+
+/* Venue / contact */
+.venue-box { text-align: center; padding: 36px 24px; }
+.venue-name { font-size: 1.25rem; color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.venue-address { font-weight: 500; color: var(--text-secondary); }
+.venue-address strong { color: var(--text-main); }
+
+footer { text-align: center; padding: 36px 20px; border-top: 2px solid var(--primary); background: #0d131a; }
+.footer-text { color: var(--text-muted); font-size: .9rem; margin-bottom: 14px; }
+
+@media (max-width: 768px) {
+    .college-header-bar { gap: 10px; margin-bottom: 16px; }
+    .header-logo { width: 52px; height: 52px; }
+    .college-name { font-size: .66rem; line-height: 1.35; }
+    .main-title { font-size: 2.1rem; }
+    .subtitle { font-size: 1.05rem; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .loot-grid { grid-template-columns: 1fr 1fr; }
+    .countdown-item { width: 76px; }
+    .countdown-number { font-size: 1.45rem; }
+    .btn-group { flex-direction: column; align-items: center; width: 100%; }
+    .btn { width: 100%; max-width: 300px; }
+    .section-title { font-size: 1.35rem; }
+    .section-title::before, .section-title::after { width: 16px; margin: 0 8px; }
+    .chicken-banner { font-size: 1.15rem; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+    <div class="gear gear-1">⚙</div>
+    <div class="gear gear-2">⚙</div>
+    <div class="time-portal"></div>
+
+    <div class="college-header-bar">
+        <img src="./logo.png" alt="College Logo" class="header-logo">
+        <div class="college-name">BUNTS SANGHA MUMBAI'S ANNA LEELA COLLEGE OF COMMERCE AND ECONOMICS &amp; SHOBHA JAYARAM SHETTY COLLEGE FOR BMS (AUTONOMOUS)</div>
+        <img src="./asjclogo%20.png" alt="Tantra Utsav Logo" class="header-logo">
+    </div>
+    <div class="fest-name">TANTRA UTSAV 2026-27 PRESENTS</div>
+    <h1 class="main-title">BATTLE BEYOND TIME</h1>
+    <h2 class="subtitle">Squad Esports Tournament</h2>
+    <p class="theme-text">Drop in. Squad up. Outlast the timeline.</p>
+    <div class="bgmi-chips">
+        <span>🎯 SQUAD · 4 PLAYERS</span>
+        <span>🗺️ ROOMS 412 · 413 · 415</span>
+        <span>🪂 ₹400 / SQUAD</span>
+        <span>📱 MOBILE ONLY</span>
+    </div>
+    <p class="zone-label">⚠ BLUE ZONE CLOSING IN</p>
+
+    <div class="countdown" id="countdown">
+        <div class="countdown-item"><span class="countdown-number" id="days">00</span><span class="countdown-label">Days</span></div>
+        <div class="countdown-item"><span class="countdown-number" id="hours">00</span><span class="countdown-label">Hours</span></div>
+        <div class="countdown-item"><span class="countdown-number" id="minutes">00</span><span class="countdown-label">Mins</span></div>
+        <div class="countdown-item"><span class="countdown-number" id="seconds">00</span><span class="countdown-label">Secs</span></div>
+    </div>
+
+    <div class="btn-group">
+        <a href="./register.html" class="btn">Register Now</a>
+        <a href="./admin.html" class="btn btn-whatsapp" style="background:#0f172a;border:1px solid var(--border);">Admin Portal</a>
+    </div>
+</header>
+
+<main class="container">
+    <section>
+        <h2 class="section-title">About Battle Beyond Time</h2>
+        <div class="card" style="text-align:center;">
+            <p>Battle Beyond Time is Tantra Utsav's high-stakes 4-player Squad BGMI tournament. Assemble your squad, check in at your assigned gaming room (412, 413, or 415), and outlast rival squads to claim victory.</p>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="section-title">Your Match Plan</h2>
+        <div class="loot-grid">
+            <div class="card loot" style="--c:#f5a623"><span class="icon">🪂</span><h4>Drop</h4><p>Check in at your assigned room with all 4 squad members.</p></div>
+            <div class="card loot" style="--c:#2f80ff"><span class="icon">🛡️</span><h4>Gear Up</h4><p>Bring your phone, earphones and charger. No emulators.</p></div>
+            <div class="card loot" style="--c:#a855f7"><span class="icon">🎯</span><h4>Survive</h4><p>Play fair. Cheating or teaming means instant disqualification.</p></div>
+            <div class="card loot" style="--c:#ef4444"><span class="icon">🏆</span><h4>Win</h4><p>Top squads take home cash prizes and trophies.</p></div>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="section-title">Tournament Format &amp; Setup</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h3>Squad &amp; Room Allocation</h3>
+                <ul>
+                    <li><strong>Squad Size:</strong> Exactly 4 players per team.</li>
+                    <li><strong>Allocated Rooms:</strong> Rooms 412, 413, and 415.</li>
+                    <li>Room ID &amp; password shared prior to match start.</li>
+                    <li>Arrive early for player registration &amp; check-in.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Match Rules &amp; Equipment</h3>
+                <ul>
+                    <li>Bring your own mobile device, earphones, and charger.</li>
+                    <li>Emulators, GFX tools, hacks, or triggers are banned.</li>
+                    <li>Follow room volunteer &amp; coordinator instructions.</li>
+                    <li>Scores &amp; results verified by the Event Head.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="section-title">Rules &amp; Regulations</h2>
+        <div class="card team-req-card">
+            <h3><span class="highlight-text">Please read the rules carefully.</span></h3>
+            <ul>
+                <li><strong>Team Size:</strong> 4 Members per Squad (₹100 per person / ₹400 per team).</li>
+                <li>All 4 squad members must be present at the venue during check-in.</li>
+                <li>Only mobile devices are permitted; tablets/iPads or emulators are not allowed.</li>
+                <li>Any form of cheating, teaming, or abusive conduct leads to immediate disqualification.</li>
+                <li>Participants must maintain discipline in Rooms 412, 413, and 415.</li>
+                <li>Event Head and match referees' decisions will be final and binding.</li>
+                <li class="reg-open-item">
+                    <span class="highlight-text">Registration Open! (₹100 per person (₹400 per 4-member squad))</span>
+                    <a href="./register.html" class="inline-link" style="margin-left:8px;">Fill Registration Form &rarr;</a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="section-title">Prizes &amp; Participation</h2>
+        <div class="chicken-banner">🍗 WINNER WINNER CHICKEN DINNER 🍗</div>
+        <div class="card">
+            <ul>
+                <li>Exciting cash prizes &amp; trophies for winning participants/teams!</li>
+                <li>All participants will receive a Certificate of Participation!</li>
+                <li>Open to eligible college students as per event guidelines.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="section-title">Venue</h2>
+        <div class="venue-box">
+            <p class="venue-name">BUNTS SANGHA MUMBAI'S</p>
+            <p class="venue-address">ANNA LEELA COLLEGE OF COMMERCE AND ECONOMICS &amp;<br>SHOBHA JAYARAM SHETTY COLLEGE FOR BMS (AUTONOMOUS)</p>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="section-title">Contact</h2>
+        <div class="venue-box">
+            <p class="venue-name">EVENT COORDINATORS</p>
+            <p class="venue-address"><strong>BGMI Event Head &amp; Core Team</strong><br><strong>Email: tantrautsav26@gmail.com</strong></p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p class="footer-text">Stay updated with important announcements, schedules, and results.</p>
+    <div class="btn-group" style="margin-bottom:20px;">
+        <a href="./register.html" class="btn" style="padding:10px 25px;font-size:.9rem;">Register Now</a>
+        <a href="../index.html" class="btn btn-whatsapp" style="padding:10px 25px;font-size:.9rem;background:#334155;">All Tantra Utsav Events</a>
+    </div>
+    <p class="footer-text">&copy; 2026 Tantra Utsav - The Intercollegiate Tech Fest. All Rights Reserved.</p>
+</footer>
+
+<script>
+const countDownDate = new Date("Dec 19, 2026 09:00:00").getTime();
+const x = setInterval(function () {
+    const now = new Date().getTime();
+    const distance = countDownDate - now;
+    if (distance < 0) {
+        clearInterval(x);
+        document.getElementById("countdown").innerHTML = "<div class='countdown-item' style='width:100%;'>EVENT DAY LIVE</div>";
+        return;
+    }
+    const pad = n => (n < 10 ? "0" + n : n);
+    document.getElementById("days").innerText = pad(Math.floor(distance / 86400000));
+    document.getElementById("hours").innerText = pad(Math.floor((distance % 86400000) / 3600000));
+    document.getElementById("minutes").innerText = pad(Math.floor((distance % 3600000) / 60000));
+    document.getElementById("seconds").innerText = pad(Math.floor((distance % 60000) / 1000));
+}, 1000);
+</script>
+</body>
+</html>

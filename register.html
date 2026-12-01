@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registration | Battle Beyond Time (BGMI) 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="./supabase-config.js"></script>
+<style>
+:root{
+  --bg-page:#ffffff;--bg-card:#ffffff;--bg-subtle:#f8fafc;--bg-input:#ffffff;
+  --primary:#d97706;--primary-hover:#b45309;--primary-soft:rgba(217,119,6,.1);
+  --zone:#2563eb;--teal:#0f766e;--teal-soft:rgba(15,118,110,.08);
+  --text-main:#0f172a;--text-secondary:#475569;--text-muted:#64748b;
+  --border:#e2e8f0;--danger:#dc2626;--danger-soft:rgba(220,38,38,.07);
+  --success:#059669;--success-soft:rgba(5,150,105,.1);
+  --radius:6px;--shadow:0 1px 3px rgba(15,23,42,.06),0 6px 16px rgba(15,23,42,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+@keyframes slow-spin{100%{transform:rotate(360deg)}}
+@keyframes slow-spin-reverse{100%{transform:rotate(-360deg)}}
+@keyframes chrono-tick{0%,100%{transform:rotate(0)}50%{transform:rotate(180deg)}}
+@keyframes creature-left{0%,20%,100%{transform:rotate(0)}8%,12%{transform:rotate(30deg)}}
+@keyframes creature-right{0%,20%,100%{transform:rotate(0)}8%,12%{transform:rotate(-60deg)}}
+body{
+  font-family:'Rajdhani','Inter',sans-serif;font-size:1.05rem;color:var(--text-main);line-height:1.55;
+  background-color:var(--bg-page);
+  background-image:linear-gradient(rgba(15,23,42,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.035) 1px,transparent 1px);
+  background-size:40px 40px;padding:24px 16px 56px;min-height:100vh;position:relative;overflow-x:hidden;
+}
+.chrono-watermark,.chrono-watermark-bl{position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+.chrono-watermark{top:-110px;right:-110px;width:340px;height:340px;border:1.5px dashed rgba(47,128,255,.3);animation:slow-spin 90s linear infinite}
+.chrono-watermark::before{content:'';position:absolute;inset:28px;border-radius:50%;border:1px solid rgba(47,128,255,.2)}
+.chrono-watermark-bl{bottom:-120px;left:-120px;width:300px;height:300px;border:1.5px dashed rgba(245,166,35,.25);animation:slow-spin-reverse 70s linear infinite}
+.chrono-watermark-bl::before{content:'';position:absolute;inset:34px;border-radius:50%;border:2px dotted rgba(245,166,35,.2)}
+.top-nav{max-width:680px;margin:0 auto 16px;display:flex;justify-content:space-between;align-items:center;font-size:.9rem;position:relative;z-index:1}
+.nav-link{color:var(--text-secondary);text-decoration:none;font-weight:600;padding:6px 10px;border-radius:4px;transition:.15s}
+.nav-link:hover{background:#f1f5f9;color:var(--text-main)}
+.form-wrapper{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:16px;position:relative;z-index:1}
+.card{background:#ffffff;border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:var(--radius);padding:24px 28px;box-shadow:var(--shadow)}
+.team-members-card{position:relative}
+.team-members-card::before,.team-members-card::after{position:absolute;top:-28px;font-size:2.6rem;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.team-members-card::before{content:'🪂';left:10px;transform-origin:top left;animation:creature-left 12s infinite 3s}
+.team-members-card::after{content:'🪖';right:10px;transform-origin:top right;animation:creature-right 12s infinite 9s}
+.header-card{border-top:4px solid var(--primary);padding-top:26px}
+.event-badge{display:inline-flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;background:var(--primary-soft);color:var(--primary);border:1px solid rgba(217,119,6,.4);font-size:.76rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 11px;border-radius:2px;margin-bottom:12px}
+.header-card h1{font-family:'Black Ops One',sans-serif;font-weight:400;font-size:1.7rem;letter-spacing:.03em;text-transform:uppercase;margin-bottom:8px;color:var(--primary)}
+.header-desc{color:var(--text-secondary)}
+.header-meta{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:12px 20px;font-size:.9rem;color:var(--text-muted)}
+.required-note{color:var(--danger);font-weight:600}
+.setup-banner{background:#fffbeb;border:1px solid rgba(217,119,6,.4);color:var(--primary);border-radius:var(--radius);padding:14px 18px;font-size:.9rem;display:none}
+.setup-banner strong{display:block;margin-bottom:2px}
+.chrono-step{font-family:'Share Tech Mono',monospace;font-size:.76rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--zone);margin-bottom:4px;display:inline-flex;align-items:center;gap:6px}
+.chrono-step::before{content:'⚙';color:var(--primary);animation:slow-spin 10s linear infinite}
+.chrono-hourglass{display:inline-block;animation:chrono-tick 4s ease-in-out infinite}
+.section-heading{font-size:1.2rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.section-sub{font-size:.9rem;color:var(--text-muted);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.field-group{margin-bottom:20px}.field-group:last-child{margin-bottom:0}
+label.field-label{display:block;font-size:1rem;font-weight:600;margin-bottom:6px}
+.req{color:var(--danger);margin-left:3px}
+.field-hint{font-size:.85rem;color:var(--text-muted);margin-bottom:8px}
+.field-hint code{color:var(--primary)}
+.field-error-msg{display:none;font-size:.82rem;color:var(--danger);margin-top:5px;font-weight:600}
+.field-group.has-error .field-error-msg{display:block}
+.field-group.has-error input{border-color:var(--danger)}
+.field-group.is-valid input{border-color:#10b981}
+.progress-bar-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.progress-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.88rem;color:var(--text-secondary);font-weight:600}
+.progress-meta strong{color:var(--text-main)}
+.draft-pill{font-family:'Share Tech Mono',monospace;font-size:.72rem;padding:2px 8px;border-radius:2px;background:var(--teal-soft);color:var(--teal);border:1px solid rgba(45,212,191,.35);opacity:0;transition:opacity .25s}
+.draft-pill.visible{opacity:1}
+.progress-track{width:100%;height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--zone));transition:width .25s}
+input[type=text],input[type=email],input[type=tel]{width:100%;padding:10px 14px;font-family:'Inter',sans-serif;font-size:.95rem;color:var(--text-main);background:var(--bg-input);border:1px solid var(--border);border-radius:4px;outline:none;transition:.15s}
+input::placeholder{color:#94a3b8}
+input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(217,119,6,.15)}
+.members-stack{display:flex;flex-direction:column;gap:12px}
+.member-row{background:var(--bg-subtle);border:1px solid var(--border);border-radius:4px;padding:12px 14px}
+.member-row.has-error{border-color:var(--danger);background:var(--danger-soft)}
+.member-row.has-error .field-error-msg{display:block}
+.member-row.has-error input{border-color:var(--danger)}
+.member-row-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.member-badge{font-size:.9rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.member-auto-tag{font-size:.72rem;font-weight:700;color:var(--teal);background:var(--teal-soft);border:1px solid rgba(45,212,191,.3);padding:2px 8px;border-radius:2px}
+.squad-lock{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--primary);background:var(--primary-soft);border-radius:4px;font-weight:700;color:var(--primary)}
+.qr-panel{background:var(--bg-subtle);border:1px solid var(--border);border-radius:4px;padding:18px;display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+.qr-box{width:164px;height:164px;background:#fff;border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;padding:10px;flex-shrink:0}
+.qr-box img{max-width:100%;max-height:100%;object-fit:contain}
+.qr-details{flex:1;min-width:220px}
+.qr-details h3{font-size:1.05rem;font-weight:700;margin-bottom:6px}
+.qr-details p{font-size:.9rem;color:var(--text-secondary);margin-bottom:8px}
+.upi-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.upi-chip{display:inline-flex;align-items:center;gap:8px;background:var(--bg-input);border:1px solid var(--border);border-radius:4px;padding:6px 10px;font-family:'Share Tech Mono',monospace;font-size:.82rem;font-weight:600;word-break:break-all}
+.upi-app-btn{display:inline-flex;align-items:center;background:var(--primary);color:#ffffff;text-decoration:none;border-radius:4px;padding:7px 14px;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.upi-app-btn:hover{background:var(--primary-hover)}
+.fee-pill{display:inline-block;background:var(--primary-soft);color:var(--primary);border:1px solid rgba(217,119,6,.4);border-radius:2px;padding:4px 10px;font-size:.85rem;font-weight:700;margin-bottom:10px}
+.copy-btn{background:none;border:none;color:var(--teal);font-family:inherit;font-size:.85rem;font-weight:700;cursor:pointer;padding:2px 4px}
+.copy-btn:hover{text-decoration:underline}
+.upload-zone{display:block;border:1.5px dashed #cbd5e1;border-radius:6px;background:var(--bg-subtle);padding:22px 16px;text-align:center;cursor:pointer;transition:.15s}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--primary);background:var(--primary-soft)}
+.upload-zone input{display:none}
+.upload-title{font-weight:700;color:var(--primary);margin-bottom:4px}
+.upload-sub{font-size:.85rem;color:var(--text-muted)}
+.preview-box{display:none;margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--bg-subtle);align-items:center;gap:14px}
+.preview-box.active{display:flex}
+.preview-box img{width:68px;height:68px;object-fit:cover;border-radius:4px;border:1px solid var(--border)}
+.preview-info{flex:1;min-width:0}
+.preview-name{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview-size{font-size:.8rem;color:var(--text-muted)}
+.remove-file-btn{background:var(--danger-soft);color:var(--danger);border:none;border-radius:4px;padding:6px 10px;font-family:inherit;font-weight:700;cursor:pointer}
+.form-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px}
+.btn-primary{background:var(--primary);color:#ffffff;border:none;padding:12px 30px;font-family:inherit;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;cursor:pointer;display:inline-flex;align-items:center;gap:8px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:.15s}
+.btn-primary:hover:not(:disabled){background:var(--primary-hover)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--primary);border:none;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;padding:8px 12px;border-radius:4px}
+.btn-ghost:hover{background:var(--primary-soft)}
+.alert-error{display:none;background:var(--danger-soft);border:1px solid rgba(248,113,113,.4);color:var(--danger);border-radius:6px;padding:12px 16px;font-size:.92rem;font-weight:600}
+.alert-error.active{display:block}
+.success-card{display:none;border-top:4px solid var(--success)}
+.success-card.active{display:block}
+.success-icon{width:44px;height:44px;border-radius:50%;background:var(--success-soft);color:var(--success);display:inline-flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:700;margin-bottom:12px}
+.success-summary{margin:18px 0;background:var(--bg-subtle);border:1px solid var(--border);border-radius:4px;padding:14px 16px;font-size:.92rem;display:grid;gap:6px;color:var(--text-secondary)}
+.success-summary strong{color:var(--text-main)}
+.success-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.btn-outline{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:4px;border:1px solid var(--border);background:var(--bg-subtle);color:var(--text-main);font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+.btn-outline:hover{border-color:var(--primary)}
+.footer-note{text-align:center;margin-top:24px;font-size:.88rem;color:var(--text-muted)}
+.footer-note a{color:var(--text-secondary);text-decoration:none}.footer-note a:hover{text-decoration:underline}
+@media(max-width:560px){.card{padding:20px 18px}.qr-panel{flex-direction:column;align-items:flex-start}.chrono-watermark,.chrono-watermark-bl{display:none}.header-card h1{font-size:1.35rem}}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .chrono-watermark,.chrono-watermark-bl,.top-nav,.track,#registrationForm,.setup-banner,.success-actions,.footer-note{display:none!important}
+  .success-card.active{display:block!important;box-shadow:none;border:1px solid #999;background:#fff}
+  .success-card *{color:#000!important}
+}
+/* Chloe */
+.track{width:100%;height:175px;position:relative;margin-bottom:-24px;z-index:3;pointer-events:none}
+.chloe{position:absolute;top:0;left:0;width:232px;height:172px;transform:translateY(32px) translateX(var(--chx,0px));display:inline-block;cursor:grab;touch-action:none;user-select:none;pointer-events:auto;transition:transform 220ms cubic-bezier(.22,.61,.36,1)}
+.chloe.dragging{cursor:grabbing}
+.error-message{position:absolute;top:-54px;left:50%;transform:translateX(-50%);width:300px;height:130px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.error-message.is-active{opacity:1;visibility:visible}
+.error-text{font-size:38px;font-weight:700;fill:#d97706}
+.eyeWhite{position:absolute;top:83px;left:50%;transform:translateX(-50%);z-index:0;overflow:hidden}
+.eyeball-left,.eyeball-right{position:absolute;top:95px;left:50%;z-index:1;transition:transform 120ms cubic-bezier(.22,.61,.36,1);will-change:transform}
+.eyeball-left{transform:translateX(-50%) translateX(-40px)}
+.eyeball-right{transform:translateX(-50%) translateX(40px)}
+.mask{position:relative;z-index:2}
+</style>
+</head>
+<body>
+<div class="chrono-watermark" aria-hidden="true"></div>
+<div class="chrono-watermark-bl" aria-hidden="true"></div>
+
+<nav class="top-nav"><a href="./index.html" class="nav-link">&larr; Back to Battle Beyond Time Home</a></nav>
+
+<div class="form-wrapper">
+  <div class="setup-banner" id="setupBanner">
+    <strong>Supabase Configuration Needed</strong>
+    Update <code>supabase-config.js</code> with your Supabase Project URL and Anon Key, and run <code>supabase-setup.sql</code> in the Supabase SQL Editor before accepting live submissions.
+  </div>
+
+  <div class="card header-card">
+    <span class="event-badge"><span class="chrono-hourglass">&#8987;</span> Tantra Utsav 2026–27 &bull; BGMI Squad &bull; Battle Arena</span>
+    <h1>Battle Beyond Time (BGMI) 2026 — Registration</h1>
+    <p class="header-desc">Fill in your squad, team lead and payment details below. Your registration will be verified by the organizing team after checking your payment screenshot.</p>
+    <div class="header-meta">
+      <span class="required-note">* Indicates required question</span>
+      <span>Squad Size: 4 players</span>
+      <span>Fee: ₹400 / squad (₹100/person)</span>
+      <span>Rooms: 412, 413, 415</span>
+    </div>
+  </div>
+
+  <div class="track" id="track">
+    <div class="chloe" id="chloe" aria-label="Drag left or right">
+      <svg class="error-message" viewBox="0 0 500 220" aria-hidden="true">
+        <path id="curve" fill="transparent" d="M73.2,148.6c4-6.1,65.5-96.8,178.6-95.6c111.3,1.2,170.8,90.3,175.1,97"/>
+        <text class="error-text" width="500" text-anchor="middle"><textPath href="#curve" startOffset="50%">Oops! Email, please!</textPath></text>
+      </svg>
+      <div class="eyeWhite" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="118" height="57" fill="none"><ellipse cx="99" cy="28" fill="#fff" rx="19" ry="28"/><ellipse cx="19" cy="28" fill="#fff" rx="19" ry="28"/></svg>
+      </div>
+      <div class="eyeball-left" id="eyeball-left" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" fill="none"><circle cx="20" cy="20" r="20" fill="url(#left-gradient)"/><circle cx="22" cy="11" r="6" fill="#FCF5F3"/><circle cx="25" cy="20" r="3" fill="#FCF5F3"/><defs><linearGradient id="left-gradient" x1="0" x2="35" y1="17.5" y2="17.5" gradientUnits="userSpaceOnUse"><stop offset=".317" stop-color="#a8742f"/><stop offset="1" stop-color="#3a2410"/></linearGradient></defs></svg>
+      </div>
+      <div class="eyeball-right" id="eyeball-right" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" fill="none"><circle cx="20" cy="20" r="20" fill="url(#right-gradient)"/><circle cx="23" cy="11" r="6" fill="#FCF5F3"/><circle cx="26" cy="20" r="3" fill="#FCF5F3"/><defs><linearGradient id="right-gradient" x1="0" x2="35" y1="17.5" y2="17.5" gradientUnits="userSpaceOnUse"><stop offset=".317" stop-color="#a8742f"/><stop offset="1" stop-color="#3a2410"/></linearGradient></defs></svg>
+      </div>
+      <div class="mask">
+        <!-- BGMI soldier: Level 3 helmet, camo face paint, tactical vest -->
+        <svg width="232" height="172" fill="none" viewBox="0 0 232 172" xmlns="http://www.w3.org/2000/svg">
+          <!-- vest / shoulders -->
+          <path d="M22 172C22 152 52 142 84 140h64c32 2 62 12 62 32Z" fill="#4a5a32" stroke="#2b3319" stroke-width="2"/>
+          <rect x="88" y="150" width="22" height="22" rx="3" fill="#3b4727" stroke="#2b3319"/>
+          <rect x="122" y="150" width="22" height="22" rx="3" fill="#3b4727" stroke="#2b3319"/>
+          <!-- gloved hands -->
+          <circle cx="18" cy="156" r="15" fill="#2b2f2a" stroke="#14170f" stroke-width="2"/>
+          <circle cx="214" cy="156" r="15" fill="#2b2f2a" stroke="#14170f" stroke-width="2"/>
+          <path d="M10 150h16M206 150h16" stroke="#f5a623" stroke-width="2" stroke-linecap="round"/>
+          <!-- chin straps (behind face) -->
+          <path d="M38 78C36 112 48 150 86 166M194 78C196 112 184 150 146 166" stroke="#1d2116" stroke-width="4" stroke-linecap="round"/>
+          <!-- face with eye holes -->
+          <path fill-rule="evenodd" fill="#e9b88c" stroke="#b9825a" stroke-width="2"
+            d="M41 108a74 58 0 1 0 148 0a74 58 0 1 0-148 0ZM56 111a19 28 0 1 0 38 0a19 28 0 1 0-38 0ZM136 111a19 28 0 1 0 38 0a19 28 0 1 0-38 0Z"/>
+          <ellipse cx="75" cy="111" rx="19" ry="28" stroke="#5a3a22" stroke-width="2"/>
+          <ellipse cx="155" cy="111" rx="19" ry="28" stroke="#5a3a22" stroke-width="2"/>
+          <!-- camo face paint -->
+          <path d="M48 150l24 7M182 150l-24 7M70 146l8 8M160 146l-8 8" stroke="#3b4727" stroke-width="5" stroke-linecap="round"/>
+          <!-- nose + mouth -->
+          <path d="M112 128q3 6 6 0" stroke="#b9825a" stroke-width="2" stroke-linecap="round"/>
+          <path class="mouth" stroke="#5a2a1c" stroke-linecap="round" stroke-width="2.5" d="M103 141q12 10 24 0"/>
+          <!-- Level 3 helmet -->
+          <path d="M28 76C26 30 66 2 116 2s90 28 88 74C186 66 150 60 116 60S46 66 28 76Z" fill="#5c6e3b" stroke="#2b3319" stroke-width="2.5"/>
+          <ellipse cx="62" cy="34" rx="16" ry="8" fill="#46532c" transform="rotate(-24 62 34)"/>
+          <ellipse cx="170" cy="30" rx="14" ry="7" fill="#46532c" transform="rotate(22 170 30)"/>
+          <ellipse cx="148" cy="52" rx="12" ry="5" fill="#46532c"/>
+          <path d="M34 72C58 64 86 60 116 60s58 4 82 12" stroke="#2b3319" stroke-width="5" stroke-linecap="round"/>
+          <path d="M70 22C86 12 106 8 124 9" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".3"/>
+          <circle cx="116" cy="34" r="14" fill="#f5a623" stroke="#7a4a00" stroke-width="2"/>
+          <text x="116" y="41" text-anchor="middle" font-family="Black Ops One, sans-serif" font-size="18" fill="#1a1204">3</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <form id="registrationForm" novalidate>
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <div class="progress-bar-card" aria-live="polite">
+        <div class="progress-meta">
+          <span>Completion: <strong id="progressText">0 / 10 fields ready</strong></span>
+          <span class="draft-pill" id="draftStatusPill">Draft saved</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="chrono-step">Step 01 // Squad &amp; Leader</div>
+        <h2 class="section-heading">Squad &amp; Team Lead Details</h2>
+        <p class="section-sub">Enter your squad name and the team lead's primary contact details.</p>
+
+        <div class="field-group" data-field="teamName">
+          <label class="field-label" for="teamName">Squad / Team name <span class="req">*</span></label>
+          <input type="text" id="teamName" placeholder="e.g., Chicken Dinner Crew" autocomplete="organization" required>
+          <div class="field-error-msg" id="teamNameError"></div>
+        </div>
+        <div class="field-group" data-field="teamLeaderName">
+          <label class="field-label" for="teamLeaderName">Team lead name <span class="req">*</span></label>
+          <input type="text" id="teamLeaderName" placeholder="Enter team lead's full name" autocomplete="name" required>
+          <div class="field-error-msg" id="teamLeaderNameError"></div>
+        </div>
+        <div class="field-group" data-field="email">
+          <label class="field-label" for="email">Team lead email address <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="example@college.edu" autocomplete="email" required>
+          <div class="field-error-msg" id="emailError"></div>
+        </div>
+        <div class="field-group" data-field="mobileNumber">
+          <label class="field-label" for="mobileNumber">Team lead mobile number <span class="req">*</span></label>
+          <div class="field-hint">Enter a 10-digit WhatsApp / active mobile number.</div>
+          <input type="tel" id="mobileNumber" placeholder="9876543210" inputmode="numeric" maxlength="15" autocomplete="tel" required>
+          <div class="field-error-msg" id="mobileNumberError"></div>
+        </div>
+        <div class="field-group" data-field="collegeName">
+          <label class="field-label" for="collegeName">College / University name <span class="req">*</span></label>
+          <input type="text" id="collegeName" placeholder="Enter your college or university name" required>
+          <div class="field-error-msg" id="collegeNameError"></div>
+        </div>
+      </div>
+
+      <div class="card team-members-card">
+        <div class="chrono-step">Step 02 // Squad Roster</div>
+        <h2 class="section-heading">Squad Members</h2>
+        <p class="section-sub">Every squad has exactly 4 players &bull; ₹100 per person (₹400 per squad).</p>
+
+        <div class="field-group">
+          <label class="field-label">Squad size</label>
+          <div class="squad-lock">🎯 4 Players (Squad) &mdash; ₹400</div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Player names <span class="req">*</span></label>
+          <div class="field-hint">Player 1 auto-fills from the Team Lead name (you can edit it). You can add each player's BGMI in-game name in brackets, e.g. Rahul (RK_Sniper).</div>
+          <div class="members-stack" id="membersStack">
+            <div class="member-row" id="member1Row">
+              <div class="member-row-header"><span class="member-badge">Player 1 (Squad Leader)</span><span class="member-auto-tag" id="member1SyncBadge">Synced with Lead</span></div>
+              <input type="text" id="member1Name" placeholder="Enter Player 1 full name" required>
+              <div class="field-error-msg" id="member1NameError"></div>
+            </div>
+            <div class="member-row" id="member2Row"><div class="member-row-header"><span class="member-badge">Player 2</span></div><input type="text" id="member2Name" placeholder="Enter Player 2 full name" required><div class="field-error-msg" id="member2NameError"></div></div>
+            <div class="member-row" id="member3Row"><div class="member-row-header"><span class="member-badge">Player 3</span></div><input type="text" id="member3Name" placeholder="Enter Player 3 full name" required><div class="field-error-msg" id="member3NameError"></div></div>
+            <div class="member-row" id="member4Row"><div class="member-row-header"><span class="member-badge">Player 4</span></div><input type="text" id="member4Name" placeholder="Enter Player 4 full name" required><div class="field-error-msg" id="member4NameError"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chrono-step">Step 03 // Payment</div>
+        <h2 class="section-heading">Payment &amp; Screenshot Upload</h2>
+        <p class="section-sub">Scan the QR code below or tap Pay via UPI App, then upload your payment screenshot.</p>
+
+        <div class="field-group">
+          <label class="field-label">Payment QR code</label>
+          <div class="qr-panel">
+            <div class="qr-box" id="qrContainer" aria-label="Payment QR Code"></div>
+            <div class="qr-details">
+              <h3 id="payeeNameText">Tantra Utsav - Battle Beyond Time (BGMI)</h3>
+              <div class="fee-pill" id="feePill">4 Players • ₹400 (₹100/person)</div>
+              <p>₹100 per person &mdash; ₹400 per 4-player squad.</p>
+              <div class="upi-actions">
+                <div class="upi-chip"><span>UPI ID: <span id="upiIdText"></span></span><button type="button" class="copy-btn" id="copyUpiBtn">Copy</button></div>
+                <a href="#" class="upi-app-btn" id="upiAppBtn">Pay ₹400 via UPI App &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group" data-field="paymentScreenshot" id="screenshotFieldGroup">
+          <label class="field-label" for="paymentScreenshot">Payment screenshot <span class="req">*</span></label>
+          <div class="field-hint">Upload  screenshot showing the transaction ID &amp; status (PNG, JPG, WEBP &mdash; max 5 MB).</div>
+          <label class="upload-zone" id="uploadZone" for="paymentScreenshot">
+            <input type="file" id="paymentScreenshot" accept="image/png,image/jpeg,image/webp">
+            <div class="upload-title">Click to upload, drag &amp; drop, or paste screenshot</div>
+            <div class="upload-sub">Accepted formats: PNG, JPG, JPEG, WEBP (up to 5 MB)</div>
+          </label>
+          <div class="field-error-msg" id="paymentScreenshotError"></div>
+          <div class="preview-box" id="previewBox">
+            <img id="previewImg" src="" alt="Payment screenshot preview">
+            <div class="preview-info"><div class="preview-name" id="previewName"></div><div class="preview-size" id="previewSize"></div></div>
+            <button type="button" class="remove-file-btn" id="removeFileBtn">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-error" id="formError" role="alert"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" id="submitBtn">Submit Registration</button>
+        <button type="button" class="btn-ghost" id="clearFormBtn">Clear form</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="card success-card" id="successCard">
+    <div class="success-icon">&#10003;</div>
+    <h2 style="font-size:1.4rem;margin-bottom:6px">Registration Submitted!</h2>
+    <p style="color:var(--text-secondary)">Thank you for registering for <strong>Battle Beyond Time (BGMI) 2026</strong>. Your payment screenshot has been uploaded and is currently <strong>Pending Verification</strong> by our admin team.</p>
+    <div class="success-summary" id="successSummary"></div>
+    <p id="emailNotice" style="font-size:.9rem;color:var(--text-secondary);margin-bottom:12px"></p>
+    <div class="success-actions">
+      <a href="https://chat.whatsapp.com/CrIOaciIDD9DcQdzLD6b3x" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none">Join Official WhatsApp Group</a>
+      <button type="button" class="btn-outline" id="printPassBtn">Print / Save Pass</button>
+      <button type="button" class="btn-outline" id="registerAnotherBtn">Submit another response</button>
+    </div>
+  </div>
+
+  <p class="footer-note">Battle Beyond Time (BGMI) 2026 &bull; Tantra Utsav &bull; </p>
+</div>
+
+<script>
+(function () {
+  const cfg = window.TIMEVERSE_CONFIG || window.BGMI_CONFIG || {};
+  const SQUAD_SIZE = 4;
+  const DRAFT_KEY = "bgmi_reg_draft_v1";
+  const isConfigured = cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_URL !== "YOUR_SUPABASE_URL" && cfg.SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+  const supabaseClient = isConfigured && window.supabase ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+  if (!isConfigured) document.getElementById("setupBanner").style.display = "block";
+
+  const $ = (id) => document.getElementById(id);
+  const form = $("registrationForm");
+  const teamNameInput = $("teamName"), teamLeaderInput = $("teamLeaderName"), emailInput = $("email"), mobileInput = $("mobileNumber"), collegeInput = $("collegeName");
+  const members = [1, 2, 3, 4].map((n) => ({ n, input: $("member" + n + "Name"), row: $("member" + n + "Row"), errId: "member" + n + "NameError" }));
+  const member1Input = members[0].input, member1SyncBadge = $("member1SyncBadge");
+  const progressText = $("progressText"), progressFill = $("progressFill"), draftStatusPill = $("draftStatusPill");
+
+  // Payment config. Always BGMI: 4 players x fee per person
+  const upiId = cfg.UPI_ID || "kishanprajpati154@okhdfcbank";
+  const payeeName = "Tantra Utsav - Battle Beyond Time (BGMI)";
+  const feePerPerson = Number(cfg.FEE_PER_PERSON) > 0 ? Number(cfg.FEE_PER_PERSON) : 100;
+  const organizerEmail = cfg.ORGANIZER_EMAIL || "tantrautsav26@gmail.com";
+  const totalFee = SQUAD_SIZE * feePerPerson;
+  $("upiIdText").textContent = upiId;
+  $("payeeNameText").textContent = payeeName;
+  $("feePill").textContent = `${SQUAD_SIZE} Players • ₹${totalFee} (₹${feePerPerson}/person)`;
+
+  const qrContainer = $("qrContainer"), upiAppBtn = $("upiAppBtn");
+
+  function getQrImage() {
+    const map = cfg.PAYMENT_QR_BY_SIZE || {};
+    return map[SQUAD_SIZE] || cfg.PAYMENT_QR_URL || "";
+  }
+
+  function buildUpiPayload() {
+    const team = teamNameInput.value.trim();
+    const note = team ? `BGMI 2026 - ${team.slice(0, 24)}` : "Battle Beyond Time (BGMI) 2026";
+    return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${totalFee}&cu=INR&tn=${encodeURIComponent(note)}`;
+  }
+
+  function renderPaymentInfo() {
+    const payload = buildUpiPayload();
+    upiAppBtn.href = payload;
+    upiAppBtn.innerHTML = `Pay ₹${totalFee} via UPI App &rarr;`;
+    const img = getQrImage();
+    if (img) {
+      let el = qrContainer.querySelector("img");
+      if (!el) { qrContainer.innerHTML = ""; el = document.createElement("img"); qrContainer.appendChild(el); }
+      if (el.getAttribute("src") !== img) el.src = img;
+      el.alt = `Payment QR Code for ₹${totalFee}`;
+    } else if (window.QRCode) {
+      qrContainer.innerHTML = "";
+      new QRCode(qrContainer, { text: payload, width: 140, height: 140, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    } else {
+      qrContainer.innerHTML = "<span style='font-size:.75rem;color:#64748b;text-align:center'>QR Unavailable<br>Use UPI ID</span>";
+    }
+  }
+
+  $("copyUpiBtn").addEventListener("click", async function () {
+    try { await navigator.clipboard.writeText(upiId); this.textContent = "Copied!"; setTimeout(() => { this.textContent = "Copy"; }, 1800); }
+    catch { this.textContent = upiId; }
+  });
+
+  // Player 1 syncs with Team Lead unless edited
+  let member1ManuallyEdited = false;
+  function syncMember1FromLead() {
+    if (!member1ManuallyEdited) { member1Input.value = teamLeaderInput.value; member1SyncBadge.style.display = "inline-block"; }
+  }
+  teamLeaderInput.addEventListener("input", () => {
+    syncMember1FromLead();
+    if (members[0].row.classList.contains("has-error")) validateMember(members[0], true);
+  });
+  member1Input.addEventListener("input", () => {
+    const lead = teamLeaderInput.value.trim(), m1 = member1Input.value.trim();
+    member1ManuallyEdited = m1 !== "" && m1 !== lead;
+    member1SyncBadge.style.display = member1ManuallyEdited ? "none" : "inline-block";
+  });
+
+  // Validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const touched = new Set();
+  const validators = {
+    teamName: () => { const v = teamNameInput.value.trim(); return !v ? "Please enter your squad name." : v.length < 2 ? "Squad name must be at least 2 characters." : ""; },
+    teamLeaderName: () => { const v = teamLeaderInput.value.trim(); return !v ? "Please enter the team lead's full name." : v.length < 2 ? "Please enter a valid full name." : ""; },
+    email: () => { const v = emailInput.value.trim(); return !v ? "Please enter the team lead's email address." : !emailRegex.test(v) ? "Please enter a valid email address (e.g., name@college.edu)." : ""; },
+    mobileNumber: () => { const v = mobileInput.value.trim(), d = v.replace(/\D/g, ""); return !v ? "Please enter the team lead's mobile number." : (d.length < 10 || d.length > 13) ? "Enter a valid 10-digit mobile number." : ""; },
+    collegeName: () => collegeInput.value.trim() ? "" : "Please enter your college or university name."
+  };
+
+  function validateField(key, force) {
+    const group = document.querySelector(`.field-group[data-field="${key}"]`), errEl = $(key + "Error");
+    if (!group || !errEl) return true;
+    const err = validators[key]();
+    if (err) {
+      if (force || touched.has(key)) { group.classList.add("has-error"); group.classList.remove("is-valid"); errEl.textContent = err; }
+      return false;
+    }
+    group.classList.remove("has-error"); group.classList.add("is-valid"); errEl.textContent = "";
+    return true;
+  }
+
+  function clearMemberError(m) { m.row.classList.remove("has-error"); $(m.errId).textContent = ""; }
+  function validateMember(m, force) {
+    if (!m.input.value.trim()) {
+      if (force || touched.has(m.input.id)) { m.row.classList.add("has-error"); $(m.errId).textContent = `Please enter Player ${m.n}'s full name.`; }
+      return false;
+    }
+    clearMemberError(m);
+    return true;
+  }
+
+  let selectedFile = null;
+  function validateScreenshot(force) {
+    const group = $("screenshotFieldGroup"), errEl = $("paymentScreenshotError");
+    if (!selectedFile) {
+      if (force || touched.has("paymentScreenshot")) { group.classList.add("has-error"); errEl.textContent = "Please upload your payment screenshot before submitting."; }
+      return false;
+    }
+    group.classList.remove("has-error"); errEl.textContent = "";
+    return true;
+  }
+
+  [["teamName", teamNameInput], ["teamLeaderName", teamLeaderInput], ["email", emailInput], ["mobileNumber", mobileInput], ["collegeName", collegeInput]].forEach(([key, input]) => {
+    input.addEventListener("blur", () => { touched.add(key); validateField(key, true); });
+    input.addEventListener("input", () => {
+      if (touched.has(key)) validateField(key, true);
+      if (key === "teamName") renderPaymentInfo();
+      updateProgress(); saveDraft();
+    });
+  });
+  members.forEach((m) => {
+    m.input.addEventListener("blur", () => { touched.add(m.input.id); validateMember(m, true); });
+    m.input.addEventListener("input", () => { if (touched.has(m.input.id)) validateMember(m, true); updateProgress(); saveDraft(); });
+  });
+
+  // Screenshot upload / drop / paste
+  const fileInput = $("paymentScreenshot"), uploadZone = $("uploadZone"), previewBox = $("previewBox");
+  const previewImg = $("previewImg"), previewName = $("previewName"), previewSize = $("previewSize");
+  const fmt = (b) => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(2) + " MB";
+
+  function handleFile(file) {
+    hideError();
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/jpg", "image/webp"].includes(file.type)) { showError("Please upload a valid image file (PNG, JPG, JPEG, or WEBP)."); fileInput.value = ""; return; }
+    if (file.size > 5 * 1024 * 1024) { showError("Payment screenshot must be 5 MB or smaller."); fileInput.value = ""; return; }
+    selectedFile = file;
+    previewName.textContent = file.name || "pasted-screenshot.png";
+    previewSize.textContent = fmt(file.size);
+    const reader = new FileReader();
+    reader.onload = (e) => { previewImg.src = e.target.result; previewBox.classList.add("active"); validateScreenshot(false); updateProgress(); };
+    reader.readAsDataURL(file);
+  }
+  fileInput.addEventListener("change", function () { if (this.files && this.files[0]) handleFile(this.files[0]); });
+  uploadZone.addEventListener("dragover", (e) => { e.preventDefault(); uploadZone.classList.add("dragover"); });
+  uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+  uploadZone.addEventListener("drop", (e) => { e.preventDefault(); uploadZone.classList.remove("dragover"); if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+  document.addEventListener("paste", (e) => {
+    if (form.style.display === "none") return;
+    for (const item of (e.clipboardData?.items || [])) {
+      if (item.type && item.type.startsWith("image/")) { const f = item.getAsFile(); if (f) { handleFile(f); break; } }
+    }
+  });
+  $("removeFileBtn").addEventListener("click", () => { selectedFile = null; fileInput.value = ""; previewImg.src = ""; previewBox.classList.remove("active"); updateProgress(); });
+
+  // Progress
+  function updateProgress() {
+    const checks = [!validators.teamName(), !validators.teamLeaderName(), !validators.email(), !validators.mobileNumber(), !validators.collegeName(), ...members.map((m) => Boolean(m.input.value.trim())), Boolean(selectedFile)];
+    const done = checks.filter(Boolean).length;
+    progressText.textContent = `${done} / ${checks.length} fields ready`;
+    progressFill.style.width = Math.round((done / checks.length) * 100) + "%";
+  }
+
+  // Draft
+  let draftTimer = null;
+  function showDraftPill(label) {
+    draftStatusPill.textContent = label; draftStatusPill.classList.add("visible");
+    clearTimeout(draftTimer); draftTimer = setTimeout(() => draftStatusPill.classList.remove("visible"), 2000);
+  }
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        teamName: teamNameInput.value, teamLeaderName: teamLeaderInput.value, email: emailInput.value, mobileNumber: mobileInput.value, collegeName: collegeInput.value,
+        members: members.map((m) => m.input.value), member1ManuallyEdited
+      }));
+      showDraftPill("Draft saved");
+    } catch {}
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); draftStatusPill.classList.remove("visible"); } catch {} }
+  function restoreDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY); if (!raw) return;
+      const d = JSON.parse(raw); if (!d || typeof d !== "object") return;
+      teamNameInput.value = d.teamName || ""; teamLeaderInput.value = d.teamLeaderName || ""; emailInput.value = d.email || "";
+      mobileInput.value = d.mobileNumber || ""; collegeInput.value = d.collegeName || "";
+      member1ManuallyEdited = Boolean(d.member1ManuallyEdited);
+      (d.members || []).forEach((v, i) => { if (members[i] && v) members[i].input.value = v; });
+      if (!member1Input.value) syncMember1FromLead();
+      member1SyncBadge.style.display = member1ManuallyEdited ? "none" : "inline-block";
+      if ([d.teamName, d.teamLeaderName, d.email, d.mobileNumber, d.collegeName].some((v) => v && v.trim())) showDraftPill("Draft restored");
+    } catch {}
+  }
+
+  const formError = $("formError");
+  function showError(msg) { formError.textContent = msg; formError.classList.add("active"); formError.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  function hideError() { formError.textContent = ""; formError.classList.remove("active"); }
+
+  function resetFormState() {
+    form.reset(); touched.clear(); member1ManuallyEdited = false; member1SyncBadge.style.display = "inline-block";
+    document.querySelectorAll(".field-group").forEach((g) => g.classList.remove("has-error", "is-valid"));
+    document.querySelectorAll(".field-error-msg").forEach((el) => { el.textContent = ""; });
+    members.forEach(clearMemberError);
+    selectedFile = null; previewImg.src = ""; previewBox.classList.remove("active");
+    clearDraft(); renderPaymentInfo(); updateProgress(); hideError();
+    if (window.chloeCtrl) window.chloeCtrl.clearError();
+  }
+  $("clearFormBtn").addEventListener("click", resetFormState);
+  $("printPassBtn").addEventListener("click", () => window.print());
+  $("registerAnotherBtn").addEventListener("click", () => {
+    resetFormState(); $("successCard").classList.remove("active"); form.style.display = "block"; window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  restoreDraft(); renderPaymentInfo(); updateProgress();
+
+  // Confirmation email (EmailJS)
+  async function sendConfirmationEmail(d) {
+    if (!cfg.EMAILJS_PUBLIC_KEY || !cfg.EMAILJS_SERVICE_ID || !cfg.EMAILJS_TEMPLATE_ID) return { sent: false, error: "EmailJS credentials missing in supabase-config.js" };
+    try {
+      let client = window.emailjs;
+      if (!client) { const mod = await import("https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm"); client = mod.default || mod; }
+      client.init({ publicKey: cfg.EMAILJS_PUBLIC_KEY });
+      await client.send(cfg.EMAILJS_SERVICE_ID, cfg.EMAILJS_TEMPLATE_ID, {
+        to_email: d.email, user_email: d.email, to_name: d.teamLeaderName, name: d.teamLeaderName,
+        from_email: organizerEmail, reply_to: organizerEmail, registration_id: d.registrationId,
+        team_name: d.teamName, team_leader_name: d.teamLeaderName, email: d.email, mobile_number: d.mobileNumber,
+        college_name: d.collegeName, number_of_members: String(d.numberOfMembers), member_names: d.memberNames,
+        fee_amount: `₹${d.feeAmount}`, payment_status: "Pending Admin Verification", event_name: "Battle Beyond Time (BGMI) 2026"
+      }, { publicKey: cfg.EMAILJS_PUBLIC_KEY });
+      return { sent: true };
+    } catch (err) {
+      console.warn("EmailJS send failed:", err);
+      return { sent: false, error: err?.text || err?.message || "Unknown EmailJS error" };
+    }
+  }
+
+  // Submit
+  const submitBtn = $("submitBtn");
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault(); hideError();
+
+    const teamName = teamNameInput.value.trim(), teamLeaderName = teamLeaderInput.value.trim(), email = emailInput.value.trim();
+    const mobileNumber = mobileInput.value.trim(), collegeName = collegeInput.value.trim();
+
+    ["teamName", "teamLeaderName", "email", "mobileNumber", "collegeName", "paymentScreenshot"].forEach((k) => touched.add(k));
+    members.forEach((m) => touched.add(m.input.id));
+
+    const okEmail = validateField("email", true);
+    const results = [validateField("teamName", true), validateField("teamLeaderName", true), okEmail, validateField("mobileNumber", true), validateField("collegeName", true), ...members.map((m) => validateMember(m, true)), validateScreenshot(true)];
+
+    if (!okEmail && window.chloeCtrl) window.chloeCtrl.showError(!email ? "Oops! Email, please!" : "Oops! Valid email, please!");
+
+    if (results.includes(false)) {
+      const first = form.querySelector(".has-error");
+      if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+      showError("Please fix the highlighted fields above before submitting.");
+      return;
+    }
+    if (!supabaseClient) { showError("Supabase is not configured yet. Please set SUPABASE_URL and SUPABASE_ANON_KEY in supabase-config.js."); return; }
+
+    const memberNames = members.map((m) => m.input.value.trim()).join(", ");
+    submitBtn.disabled = true; submitBtn.textContent = "Uploading & Submitting...";
+
+    try {
+      const mimeExt = (selectedFile.type.split("/")[1] || "png").replace("jpeg", "jpg");
+      const rawExt = selectedFile.name && selectedFile.name.includes(".") ? selectedFile.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "") : "";
+      const ext = ["png", "jpg", "jpeg", "webp"].includes(rawExt) ? rawExt : mimeExt;
+      const safeTeam = teamName.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24) || "team";
+      const uid = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2, 10);
+      const filePath = `${cfg.EVENT_SLUG || "bgmi"}/${Date.now()}-${safeTeam}-${uid}.${ext}`;
+      const bucket = cfg.STORAGE_BUCKET || "payment-screenshots";
+
+      const { error: uploadError } = await supabaseClient.storage.from(bucket).upload(filePath, selectedFile, { cacheControl: "3600", upsert: false, contentType: selectedFile.type });
+      if (uploadError) throw new Error("Screenshot upload failed: " + uploadError.message);
+
+      const registrationId = crypto.randomUUID ? crypto.randomUUID() : null;
+      const shortRegId = registrationId ? registrationId.slice(0, 8).toUpperCase() : "Recorded";
+      const payload = {
+        full_name: teamLeaderName, email, mobile_number: mobileNumber, college_name: collegeName, team_name: teamName,
+        team_leader_name: teamLeaderName, number_of_members: SQUAD_SIZE, member_names: memberNames,
+        payment_screenshot_path: filePath, payment_status: "pending"
+      };
+      if (registrationId) payload.id = registrationId;
+
+      const { error: insertError } = await supabaseClient.from(cfg.TABLE_NAME || "registrations").insert([payload]);
+      if (insertError) throw new Error("Could not save registration: " + insertError.message);
+
+      submitBtn.textContent = "Sending Confirmation Email...";
+      const emailResult = await sendConfirmationEmail({ registrationId: shortRegId, teamName, teamLeaderName, email, mobileNumber, collegeName, numberOfMembers: SQUAD_SIZE, memberNames, feeAmount: totalFee });
+
+      const summaryEl = $("successSummary"); summaryEl.innerHTML = "";
+      [["Registration ID", shortRegId], ["Squad Name", `${teamName} (${SQUAD_SIZE} Players)`], ["Team Lead", teamLeaderName], ["Email", email], ["Mobile Number", mobileNumber], ["College", collegeName], ["Players", memberNames], ["Fee Payable", `₹${totalFee} (₹${feePerPerson}/person)`], ["Payment Status", "Pending Admin Verification"]].forEach(([label, val]) => {
+        const row = document.createElement("div"), s = document.createElement("strong");
+        s.textContent = label + ": "; row.appendChild(s); row.appendChild(document.createTextNode(val)); summaryEl.appendChild(row);
+      });
+      $("emailNotice").textContent = emailResult.sent
+        ? `A confirmation email with these details has been sent from ${organizerEmail} to ${email}.`
+        : `Please save or print this pass for your records (confirmation email could not be sent: ${emailResult.error || "EmailJS not configured"}).`;
+
+      clearDraft(); form.style.display = "none";
+      const successCardEl = $("successCard"); successCardEl.classList.add("active");
+      if (window.chloeCtrl) { window.chloeCtrl.clearError(); window.chloeCtrl.burstAtElement(successCardEl); }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      showError(err.message || "Something went wrong while submitting. Please try again.");
+    } finally {
+      submitBtn.disabled = false; submitBtn.textContent = "Submit Registration";
+    }
+  });
+
+  // ---------- Chloe (eye-tracking character) ----------
+  const confettiReady = import("https://esm.sh/canvas-confetti").then((m) => m.default).catch(() => null);
+  function burstAtElement(el) {
+    if (!el) return;
+    const r = el.getBoundingClientRect(), x = (r.left + r.width / 2) / innerWidth, y = (r.top + r.height / 2) / innerHeight;
+    confettiReady.then((c) => {
+      if (!c) return;
+      c({ particleCount: 90, spread: 70, startVelocity: 40, origin: { x, y } });
+      c({ particleCount: 50, spread: 100, startVelocity: 25, decay: 0.9, scalar: 0.9, origin: { x, y } });
+    });
+  }
+
+  const trackEl = $("track"), chloeEl = $("chloe"), leftEyeEl = $("eyeball-left"), rightEyeEl = $("eyeball-right");
+  const faceSvg = chloeEl?.querySelector(".mask svg"), mouthPath = faceSvg?.querySelector(".mouth");
+  const errorMessageEl = chloeEl?.querySelector(".error-message"), errorTextEl = chloeEl?.querySelector(".error-message textPath");
+
+  if (emailInput && trackEl && chloeEl && leftEyeEl && rightEyeEl) {
+    const EYE_TOP = 95, EYE_R = 22, LX = -40, RX = 40, maxX = 16, maxY = 20, sens = 400;
+    const SMOOTH = "cubic-bezier(.22,.61,.36,1)", BOUNCE = "cubic-bezier(.34,1.56,.64,1)";
+    const drag = { on: false, startX: 0, startOff: 0, off: 0, prev: 0, vel: 0, last: 0, max: 0 };
+    const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+    const rubber = (o, l = 120) => l * (1 - 1 / (o / l + 1));
+
+    function setOffset(px, smooth = true) {
+      drag.off = px;
+      if (!smooth) chloeEl.style.transition = "none";
+      chloeEl.style.setProperty("--chx", Math.round(px) + "px");
+      if (!smooth) { chloeEl.getBoundingClientRect(); chloeEl.style.transition = `transform 220ms ${SMOOTH}`; }
+    }
+    function computeMax() {
+      drag.max = Math.max(0, trackEl.clientWidth - chloeEl.getBoundingClientRect().width);
+      setOffset(clamp(drag.off, 0, drag.max), false);
+    }
+
+    const ctx = document.createElement("canvas").getContext("2d");
+    function caretPoint(input) {
+      const rect = input.getBoundingClientRect(), cs = getComputedStyle(input);
+      ctx.font = `${cs.fontWeight || 400} ${cs.fontSize || "16px"} ${cs.fontFamily || "Arial,sans-serif"}`;
+      const w = ctx.measureText(input.value.slice(0, input.selectionStart ?? input.value.length)).width;
+      const pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+      const inside = Math.min(w, rect.width - pl - pr) - input.scrollLeft;
+      return { x: rect.left + pl + Math.max(0, inside), y: rect.top + rect.height / 2 };
+    }
+    function ellipseClamp(dx, dy, rx, ry) {
+      const nx = dx / rx, ny = dy / ry, d = Math.hypot(nx, ny);
+      return d <= 1 || d === 0 ? [dx, dy] : [(nx / d) * rx, (ny / d) * ry];
+    }
+    function eyeCenters() {
+      const r = chloeEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + EYE_TOP + EYE_R;
+      return { left: { x: cx + LX, y: cy }, right: { x: cx + RX, y: cy } };
+    }
+    function lookAt(x, y) {
+      const { left, right } = eyeCenters();
+      const off = (ex, ey, mult) => {
+        const dx = x - ex, dy = y - ey, p = Math.min(1, Math.hypot(dx, dy) / sens), a = Math.atan2(dy, dx);
+        const [mx, my] = ellipseClamp(Math.cos(a) * maxX * p * mult, Math.sin(a) * maxY * p, maxX, maxY);
+        return { mx, my };
+      };
+      const L = off(left.x, left.y, 0.95), R = off(right.x, right.y, 1.05);
+      leftEyeEl.style.transform = `translateX(-50%) translateX(${LX}px) translate(${L.mx}px, ${L.my}px)`;
+      rightEyeEl.style.transform = `translateX(-50%) translateX(${RX}px) translate(${R.mx}px, ${R.my}px)`;
+    }
+    const neutralEyes = () => {
+      leftEyeEl.style.transform = `translateX(-50%) translateX(${LX}px)`;
+      rightEyeEl.style.transform = `translateX(-50%) translateX(${RX}px)`;
+    };
+
+    let lastPointer = { x: null, y: null };
+    const emailFocused = () => document.activeElement === emailInput;
+    function updateCaret() { if (emailFocused()) requestAnimationFrame(() => { const p = caretPoint(emailInput); lookAt(p.x, p.y); }); }
+    function updatePointer(e) { lastPointer = { x: e.clientX, y: e.clientY }; if (!emailFocused()) lookAt(e.clientX, e.clientY); }
+
+    chloeEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); chloeEl.classList.add("dragging"); drag.on = true;
+      chloeEl.setPointerCapture?.(e.pointerId); chloeEl.style.transition = "none";
+      drag.startX = e.clientX; drag.startOff = drag.off; drag.prev = drag.off; drag.vel = 0; drag.last = performance.now();
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!drag.on) return;
+      const now = performance.now(), dt = Math.max(1, now - drag.last);
+      let want = drag.startOff + (e.clientX - drag.startX);
+      if (want < 0) want = -rubber(-want); else if (want > drag.max) want = drag.max + rubber(want - drag.max);
+      drag.vel = (want - drag.prev) / dt; drag.prev = want; drag.last = now;
+      setOffset(want, true);
+    });
+    function endDrag(e) {
+      if (!drag.on) return;
+      drag.on = false; chloeEl.classList.remove("dragging"); chloeEl.releasePointerCapture?.(e.pointerId);
+      const cur = drag.off, c = clamp(cur, 0, drag.max);
+      if (cur < 0 || cur > drag.max) { chloeEl.style.transition = `transform ${Math.min(600, 260 + Math.abs(cur - c) * 0.9)}ms ${BOUNCE}`; setOffset(c, true); return; }
+      const inertia = drag.vel * 160;
+      chloeEl.style.transition = `transform ${Math.min(400, 180 + Math.abs(inertia) * 0.6)}ms ${SMOOTH}`;
+      setOffset(clamp(cur + inertia, 0, drag.max), true);
+    }
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+
+    ["input", "click", "keyup", "keydown", "mouseup", "focus"].forEach((ev) => emailInput.addEventListener(ev, updateCaret));
+    emailInput.addEventListener("blur", () => { lastPointer.x != null ? lookAt(lastPointer.x, lastPointer.y) : neutralEyes(); });
+    document.addEventListener("pointermove", updatePointer);
+
+    const NS = "http://www.w3.org/2000/svg", originalD = mouthPath?.getAttribute("d") || "";
+    let mouthO = null;
+    function showChloeError(msg) {
+      if (errorTextEl && msg) errorTextEl.textContent = msg;
+      if (faceSvg && mouthPath && !mouthO) {
+        const b = mouthPath.getBBox(), el = document.createElementNS(NS, "ellipse");
+        el.setAttribute("class", "mouth mouth-o"); el.setAttribute("cx", b.x + b.width / 2); el.setAttribute("cy", b.y + b.height / 2 + 5);
+        el.setAttribute("rx", "6"); el.setAttribute("ry", "10"); el.setAttribute("fill", "#5a2a1c");
+        mouthPath.style.display = "none"; faceSvg.appendChild(el); mouthO = el;
+      }
+      errorMessageEl?.classList.add("is-active");
+    }
+    function clearChloeError() {
+      if (mouthO) { mouthO.remove(); mouthO = null; }
+      if (mouthPath) { mouthPath.setAttribute("d", originalD); mouthPath.style.display = ""; }
+      errorMessageEl?.classList.remove("is-active");
+    }
+    emailInput.addEventListener("input", () => { if (emailRegex.test(emailInput.value.trim())) clearChloeError(); });
+    window.chloeCtrl = { showError: showChloeError, clearError: clearChloeError, burstAtElement };
+
+    function onLayout() { computeMax(); if (emailFocused()) updateCaret(); else if (lastPointer.x != null) lookAt(lastPointer.x, lastPointer.y); }
+    window.addEventListener("resize", onLayout);
+    window.addEventListener("scroll", onLayout);
+    computeMax(); setOffset(Math.round(drag.max / 2), false); neutralEyes();
+  }
+})();
+</script>
+</body>
+</html>
