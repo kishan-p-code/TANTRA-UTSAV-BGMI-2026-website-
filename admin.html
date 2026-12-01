@@ -1,1339 +1,477 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | Battle Beyond Time (BGMI) 2026</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="./supabase-config.js"></script>
-    <style>
-        :root {
-            --bg-page: #f1f5f9;
-            --bg-card: #ffffff;
-            --bg-subtle: #f8fafc;
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --primary-soft: #eef2ff;
-            --text-main: #0f172a;
-            --text-secondary: #475569;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --success: #059669;
-            --success-soft: #ecfdf5;
-            --warning: #d97706;
-            --warning-soft: #fffbeb;
-            --danger: #dc2626;
-            --danger-soft: #fef2f2;
-            --radius: 12px;
-            --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.03);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--bg-page);
-            color: var(--text-main);
-            line-height: 1.5;
-            min-height: 100vh;
-        }
-
-        /* Top Navbar */
-        .navbar {
-            background: var(--bg-card);
-            border-bottom: 1px solid var(--border);
-            padding: 14px 24px;
-            position: sticky;
-            top: 0;
-            z-index: 20;
-        }
-
-        .navbar-inner {
-            max-width: 1280px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .brand-badge {
-            background: var(--primary-soft);
-            color: var(--primary);
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 999px;
-        }
-
-        .brand h1 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            font-family: inherit;
-            font-size: 0.875rem;
-            font-weight: 600;
-            padding: 9px 15px;
-            border-radius: 8px;
-            border: 1px solid transparent;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
-        }
-
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: #ffffff;
-        }
-
-        .btn-primary:hover:not(:disabled) {
-            background: var(--primary-hover);
-        }
-
-        .btn-success {
-            background: var(--success);
-            color: #ffffff;
-        }
-
-        .btn-success:hover:not(:disabled) {
-            background: #047857;
-        }
-
-        .btn-danger {
-            background: var(--danger);
-            color: #ffffff;
-        }
-
-        .btn-danger:hover:not(:disabled) {
-            background: #b91c1c;
-        }
-
-        .btn-outline {
-            background: #ffffff;
-            color: var(--text-main);
-            border-color: var(--border);
-        }
-
-        .btn-outline:hover:not(:disabled) {
-            background: var(--bg-subtle);
-        }
-
-        .btn-sm {
-            padding: 6px 11px;
-            font-size: 0.8rem;
-            border-radius: 6px;
-        }
-
-        .container {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 24px 20px 56px;
-        }
-
-        /* Setup / Demo Banner */
-        .banner {
-            border-radius: var(--radius);
-            padding: 14px 18px;
-            font-size: 0.875rem;
-            margin-bottom: 20px;
-            display: none;
-        }
-
-        .banner.warning {
-            background: var(--warning-soft);
-            border: 1px solid #fde68a;
-            color: #92400e;
-        }
-
-        .banner.info {
-            background: var(--primary-soft);
-            border: 1px solid #c7d2fe;
-            color: #3730a3;
-        }
-
-        /* Login View */
-        .login-card {
-            max-width: 420px;
-            margin: 48px auto;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-top: 6px solid var(--primary);
-            border-radius: var(--radius);
-            padding: 28px;
-            box-shadow: var(--shadow);
-        }
-
-        .login-card h2 {
-            font-size: 1.35rem;
-            margin-bottom: 6px;
-        }
-
-        .login-card p {
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-            margin-bottom: 20px;
-        }
-
-        .form-field {
-            margin-bottom: 16px;
-        }
-
-        .form-field label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: var(--text-main);
-        }
-
-        .form-field input,
-        .toolbar input,
-        .toolbar select,
-        .modal textarea {
-            width: 100%;
-            padding: 9px 12px;
-            font-family: inherit;
-            font-size: 0.9rem;
-            color: var(--text-main);
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            outline: none;
-        }
-
-        .form-field input:focus,
-        .toolbar input:focus,
-        .toolbar select:focus,
-        .modal textarea:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
-        }
-
-        .error-box {
-            display: none;
-            background: var(--danger-soft);
-            border: 1px solid #fecaca;
-            color: var(--danger);
-            padding: 10px 12px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            margin-bottom: 14px;
-        }
-
-        .error-box.active {
-            display: block;
-        }
-
-        /* Stats Grid */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 16px;
-            margin-bottom: 20px;
-        }
-
-        .stat-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 18px 20px;
-            box-shadow: var(--shadow);
-        }
-
-        .stat-label {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-        }
-
-        .stat-value {
-            font-size: 1.75rem;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-top: 4px;
-        }
-
-        .stat-value.success { color: var(--success); }
-        .stat-value.warning { color: var(--warning); }
-
-        /* Toolbar */
-        .panel {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            overflow: hidden;
-        }
-
-        .toolbar {
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--bg-card);
-        }
-
-        .toolbar-filters {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            flex: 1;
-            min-width: 260px;
-        }
-
-        .search-input {
-            max-width: 340px;
-            min-width: 210px;
-        }
-
-        .status-select {
-            max-width: 180px;
-        }
-
-        .toolbar-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-        }
-
-        /* Table */
-        .table-wrap {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 0.875rem;
-        }
-
-        thead th {
-            background: var(--bg-subtle);
-            color: var(--text-secondary);
-            font-weight: 600;
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
-
-        tbody td {
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border);
-            vertical-align: top;
-        }
-
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        tbody tr:hover {
-            background: #f8fafc;
-        }
-
-        .cell-primary {
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        .cell-sub {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            text-transform: capitalize;
-            white-space: nowrap;
-        }
-
-        .status-pending {
-            background: var(--warning-soft);
-            color: var(--warning);
-        }
-
-        .status-verified {
-            background: var(--success-soft);
-            color: var(--success);
-        }
-
-        .status-rejected {
-            background: var(--danger-soft);
-            color: var(--danger);
-        }
-
-        .action-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 48px 20px;
-            color: var(--text-muted);
-        }
-
-        /* Modal */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.5);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 50;
-        }
-
-        .modal-backdrop.active {
-            display: flex;
-        }
-
-        .modal {
-            background: var(--bg-card);
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            width: 100%;
-            max-width: 820px;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
-        }
-
-        .modal-header {
-            padding: 18px 22px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .modal-header h3 {
-            font-size: 1.1rem;
-            font-weight: 700;
-        }
-
-        .modal-body {
-            padding: 22px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 22px;
-        }
-
-        .detail-list {
-            display: grid;
-            gap: 10px;
-        }
-
-        .detail-item {
-            background: var(--bg-subtle);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px 12px;
-        }
-
-        .detail-label {
-            font-size: 0.74rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            color: var(--text-muted);
-        }
-
-        .detail-value {
-            font-size: 0.9rem;
-            color: var(--text-main);
-            margin-top: 2px;
-            word-break: break-word;
-        }
-
-        .proof-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .proof-frame {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: var(--bg-subtle);
-            min-height: 240px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            padding: 10px;
-        }
-
-        .proof-frame img {
-            max-width: 100%;
-            max-height: 360px;
-            object-fit: contain;
-            border-radius: 6px;
-        }
-
-        .modal-footer {
-            padding: 16px 22px;
-            border-top: 1px solid var(--border);
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            background: var(--bg-subtle);
-        }
-
-        .verify-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        @media (max-width: 900px) {
-            .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-            .modal-body {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 560px) {
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Battle Beyond Time (BGMI) 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="./supabase-config.js"></script>
+<style>
+:root{
+  --bg-page:#ffffff;--bg-card:#ffffff;--bg-subtle:#f8fafc;
+  --primary:#d97706;--primary-hover:#b45309;--primary-soft:#fff7ed;
+  --text-main:#0f172a;--text-secondary:#475569;--text-muted:#64748b;--border:#e2e8f0;
+  --success:#059669;--success-soft:#ecfdf5;--warning:#d97706;--warning-soft:#fffbeb;
+  --danger:#dc2626;--danger-soft:#fef2f2;--radius:8px;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.04);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg-page);
+  background-image:linear-gradient(rgba(15,23,42,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.03) 1px,transparent 1px);background-size:40px 40px;
+  color:var(--text-main);line-height:1.5;min-height:100vh}
+.navbar{background:var(--bg-card);border-bottom:3px solid var(--primary);padding:14px 24px;position:sticky;top:0;z-index:20}
+.navbar-inner{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand-badge{background:var(--primary-soft);color:var(--primary);border:1px solid rgba(217,119,6,.4);font-family:'Rajdhani',sans-serif;font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:2px}
+.brand h1{font-family:'Black Ops One',sans-serif;font-weight:400;font-size:1.15rem;letter-spacing:.03em;text-transform:uppercase;color:var(--text-main)}
+.nav-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:'Rajdhani',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:8px 16px;border-radius:4px;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:.15s}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover:not(:disabled){background:var(--primary-hover)}
+.btn-success{background:var(--success);color:#fff}.btn-success:hover:not(:disabled){background:#047857}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover:not(:disabled){background:#b91c1c}
+.btn-outline{background:#fff;color:var(--text-main);border-color:var(--border)}.btn-outline:hover:not(:disabled){border-color:var(--primary);color:var(--primary)}
+.btn-sm{padding:5px 11px;font-size:.85rem}
+.container{max-width:1280px;margin:0 auto;padding:24px 20px 56px}
+.banner{border-radius:var(--radius);padding:14px 18px;font-size:.9rem;margin-bottom:20px;display:none}
+.banner.warning{background:var(--warning-soft);border:1px solid #fde68a;color:#92400e}
+.banner.info{background:var(--primary-soft);border:1px solid #fed7aa;color:#9a3412}
+.login-card{max-width:420px;margin:48px auto;background:var(--bg-card);border:1px solid var(--border);border-top:5px solid var(--primary);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow)}
+.login-card h2{font-family:'Rajdhani',sans-serif;font-size:1.5rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.login-card p{font-size:.9rem;color:var(--text-secondary);margin-bottom:20px}
+.form-field{margin-bottom:16px}
+.form-field label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px}
+.form-field input,.toolbar input,.toolbar select,.modal textarea{width:100%;padding:9px 12px;font-family:inherit;font-size:.9rem;color:var(--text-main);background:#fff;border:1px solid #cbd5e1;border-radius:4px;outline:none}
+.form-field input:focus,.toolbar input:focus,.toolbar select:focus,.modal textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(217,119,6,.15)}
+.error-box{display:none;background:var(--danger-soft);border:1px solid #fecaca;color:var(--danger);padding:10px 12px;border-radius:4px;font-size:.85rem;margin-bottom:14px}
+.error-box.active{display:block}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:20px}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow)}
+.stat-label{font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}
+.stat-value{font-family:'Black Ops One',sans-serif;font-size:1.8rem;margin-top:4px}
+.stat-value.success{color:var(--success)}.stat-value.warning{color:var(--warning)}
+.panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.toolbar{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.toolbar-filters{display:flex;flex-wrap:wrap;gap:10px;flex:1;min-width:260px}
+.search-input{max-width:340px;min-width:210px}.status-select{max-width:180px}
+.toolbar-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem}
+thead th{background:var(--bg-subtle);color:var(--text-secondary);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;padding:12px 16px;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fffbf5}
+.cell-primary{font-weight:700}
+.cell-sub{font-size:.82rem;color:var(--text-muted);margin-top:2px}
+.status-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:2px;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.status-pending{background:var(--warning-soft);color:var(--warning)}
+.status-verified{background:var(--success-soft);color:var(--success)}
+.status-rejected{background:var(--danger-soft);color:var(--danger)}
+.action-row{display:flex;flex-wrap:wrap;gap:6px}
+.empty-state{text-align:center;padding:48px 20px;color:var(--text-muted)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal-backdrop.active{display:flex}
+.modal{background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--border);border-top:4px solid var(--primary);width:100%;max-width:820px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 50px rgba(15,23,42,.2)}
+.modal-header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-header h3{font-family:'Rajdhani',sans-serif;font-size:1.25rem;text-transform:uppercase;letter-spacing:.05em}
+.modal-body{padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.detail-list{display:grid;gap:10px}
+.detail-item{background:var(--bg-subtle);border:1px solid var(--border);border-radius:4px;padding:10px 12px}
+.detail-label{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)}
+.detail-value{font-size:.92rem;margin-top:2px;word-break:break-word}
+.proof-panel{display:flex;flex-direction:column;gap:12px}
+.proof-frame{border:1px solid var(--border);border-radius:6px;background:var(--bg-subtle);min-height:240px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}
+.proof-frame img{max-width:100%;max-height:360px;object-fit:contain;border-radius:4px}
+.modal-footer{padding:16px 22px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--bg-subtle)}
+.verify-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:900px){.modal-body{grid-template-columns:1fr}}
+</style>
 </head>
 <body data-page="admin">
 
-    <header class="navbar">
-        <div class="navbar-inner">
-            <div class="brand">
-                <span class="brand-badge">Admin Portal</span>
-                <h1>Battle Beyond Time (BGMI) 2026 — Registrations</h1>
-            </div>
-            <div class="nav-actions">
-                <a href="./register.html" class="btn btn-outline btn-sm">Open Registration Form</a>
-                <a href="./index.html" class="btn btn-outline btn-sm">Event Home</a>
-                <button type="button" class="btn btn-outline btn-sm" id="signOutBtn" style="display: none;">Sign Out</button>
-            </div>
-        </div>
-    </header>
+<header class="navbar">
+  <div class="navbar-inner">
+    <div class="brand">
+      <span class="brand-badge">Admin Portal</span>
+      <h1>Battle Beyond Time (BGMI) 2026</h1>
+    </div>
+    <div class="nav-actions">
+      <a href="./register.html" class="btn btn-outline btn-sm">Registration Form</a>
+      <a href="./index.html" class="btn btn-outline btn-sm">Event Home</a>
+      <button type="button" class="btn btn-outline btn-sm" id="signOutBtn" style="display:none">Sign Out</button>
+    </div>
+  </div>
+</header>
 
-    <main class="container">
-        <div class="banner warning" id="setupBanner">
-            <strong>Supabase Not Configured Yet</strong> — Update <code>supabase-config.js</code> with your Supabase Project URL and Anon Key, run <code>supabase-setup.sql</code>, and create an admin user in Supabase Authentication &rarr; Users. You can still inspect the dashboard using Demo Preview below.
-        </div>
+<main class="container">
+  <div class="banner warning" id="setupBanner"><strong>Supabase Not Configured Yet</strong> — Update <code>supabase-config.js</code> with your Project URL and Anon Key (and <code>TABLE_NAME: "registrations_bgmi"</code>), run <code>supabase-setup.sql</code>, and create an admin user in Supabase Authentication &rarr; Users. You can still try the dashboard with the demo preview below.</div>
+  <div class="banner info" id="demoBanner"><strong>Demo Preview Mode:</strong> Showing sample squads locally so you can test payment verification and downloads. Changes are kept in browser memory only.</div>
 
-        <div class="banner info" id="demoBanner">
-            <strong>Demo Preview Mode:</strong> Showing sample registration records locally so you can test payment verification and CSV dataset downloads. Changes here are stored in browser memory only.
-        </div>
+  <section class="login-card" id="loginView">
+    <h2>Admin Sign In</h2>
+    <p>Sign in with your Supabase admin account to view squad registrations, verify payments, and download the dataset.</p>
+    <div class="error-box" id="loginError"></div>
+    <form id="loginForm">
+      <div class="form-field"><label for="adminEmail">Admin Email</label><input type="email" id="adminEmail" value="tantrautsav26@gmail.com" required></div>
+      <div class="form-field"><label for="adminPassword">Password</label><input type="password" id="adminPassword" placeholder="Enter your password" required></div>
+      <button type="submit" class="btn btn-primary" id="loginBtn" style="width:100%">Sign In to Dashboard</button>
+    </form>
+    <div id="demoLoginWrap" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+      <button type="button" class="btn btn-outline" id="enterDemoBtn" style="width:100%">Preview Admin UI (Sample Data)</button>
+    </div>
+  </section>
 
-        <!-- Admin Login View -->
-        <section class="login-card" id="loginView">
-            <h2>Admin Sign In</h2>
-            <p>Sign in with your Supabase Admin account to view student registrations, verify payments, and download datasets.</p>
-            <div class="error-box" id="loginError"></div>
-            <form id="loginForm">
-                <div class="form-field">
-                    <label for="adminEmail">Admin Email</label>
-                    <input type="email" id="adminEmail" value="tantrautsav26@gmail.com" placeholder="tantrautsav26@gmail.com" required>
-                </div>
-                <div class="form-field">
-                    <label for="adminPassword">Password</label>
-                    <input type="password" id="adminPassword" placeholder="Enter your password" required>
-                </div>
-                <button type="submit" class="btn btn-primary" id="loginBtn" style="width: 100%;">Sign In to Dashboard</button>
-            </form>
-            <div id="demoLoginWrap" style="display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center;">
-                <button type="button" class="btn btn-outline" id="enterDemoBtn" style="width: 100%;">Preview Admin UI (Sample Data)</button>
-            </div>
-        </section>
-
-        <!-- Dashboard View -->
-        <section id="dashboardView" style="display: none;">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-label">Total Registrations</div>
-                    <div class="stat-value" id="statTotal">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Verified Payments</div>
-                    <div class="stat-value success" id="statVerified">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Pending Verification</div>
-                    <div class="stat-value warning" id="statPending">0</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Total Participants</div>
-                    <div class="stat-value" id="statParticipants">0</div>
-                </div>
-            </div>
-
-            <div class="panel">
-                <div class="toolbar">
-                    <div class="toolbar-filters">
-                        <input type="text" class="search-input" id="searchInput" placeholder="Search name, email, mobile, college, or team...">
-                        <select class="status-select" id="statusFilter">
-                            <option value="all">All Statuses</option>
-                            <option value="pending">Pending</option>
-                            <option value="verified">Verified</option>
-                            <option value="rejected">Rejected</option>
-                        </select>
-                    </div>
-                    <div class="toolbar-actions">
-                        <button type="button" class="btn btn-outline btn-sm" id="refreshBtn">Refresh</button>
-                        <button type="button" class="btn btn-outline btn-sm" id="downloadJsonBtn">Download JSON</button>
-                        <button type="button" class="btn btn-primary btn-sm" id="downloadCsvBtn">Download Dataset (CSV)</button>
-                    </div>
-                </div>
-
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Student Details</th>
-                                <th>College / University</th>
-                                <th>Team Info</th>
-                                <th>Payment Proof</th>
-                                <th>Payment Status</th>
-                                <th>Submitted</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="registrationsBody">
-                            <tr>
-                                <td colspan="7" class="empty-state">Loading registrations...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Verification & Details Modal -->
-    <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-        <div class="modal">
-            <div class="modal-header">
-                <h3 id="modalTitle">Registration Details &amp; Payment Verification</h3>
-                <button type="button" class="btn btn-outline btn-sm" id="closeModalBtn">Close</button>
-            </div>
-            <div class="modal-body">
-                <div class="detail-list" id="modalDetails"></div>
-                <div class="proof-panel">
-                    <div class="detail-label">Payment Screenshot</div>
-                    <div class="proof-frame" id="modalProofFrame">
-                        <span style="color: var(--text-muted); font-size: 0.85rem;">Loading screenshot...</span>
-                    </div>
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" id="openImageLink" style="display: none;">
-                        Open Full Screenshot in New Tab
-                    </a>
-                    <div class="form-field" style="margin-bottom: 0; margin-top: 6px;">
-                        <label for="adminNotesInput">Admin Notes / Transaction Reference (optional)</label>
-                        <textarea id="adminNotesInput" rows="3" placeholder="e.g., UPI Ref #432198 verified"></textarea>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <span id="modalStatusLabel" class="status-pill status-pending">Pending</span>
-                <div class="verify-actions">
-                    <button type="button" class="btn btn-outline btn-sm" id="markPendingBtn">Mark Pending</button>
-                    <button type="button" class="btn btn-danger btn-sm" id="markRejectedBtn">Reject Payment</button>
-                    <button type="button" class="btn btn-success btn-sm" id="markVerifiedBtn">Verify Payment</button>
-                </div>
-            </div>
-        </div>
+  <section id="dashboardView" style="display:none">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Squads Registered</div><div class="stat-value" id="statTotal">0</div></div>
+      <div class="stat-card"><div class="stat-label">Verified Payments</div><div class="stat-value success" id="statVerified">0</div></div>
+      <div class="stat-card"><div class="stat-label">Pending Verification</div><div class="stat-value warning" id="statPending">0</div></div>
+      <div class="stat-card"><div class="stat-label">Total Players</div><div class="stat-value" id="statParticipants">0</div></div>
+      <div class="stat-card"><div class="stat-label">Fees Collected (Verified)</div><div class="stat-value success" id="statFees">₹0</div></div>
     </div>
 
-    <script>
-        (function () {
-            const cfg = window.TIMEVERSE_CONFIG || {};
-            const isConfigured =
-                cfg.SUPABASE_URL &&
-                cfg.SUPABASE_ANON_KEY &&
-                cfg.SUPABASE_URL !== "YOUR_SUPABASE_URL" &&
-                cfg.SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
-
-            const supabaseClient = isConfigured
-                ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
-                : null;
-
-            const loginView = document.getElementById("loginView");
-            const dashboardView = document.getElementById("dashboardView");
-            const signOutBtn = document.getElementById("signOutBtn");
-            const setupBanner = document.getElementById("setupBanner");
-            const demoBanner = document.getElementById("demoBanner");
-            const loginError = document.getElementById("loginError");
-
-            let isDemoMode = false;
-            let allRegistrations = [];
-            let activeRecordId = null;
-
-            const SAMPLE_DATA = [
-                {
-                    id: "a1b2c3d4-0001-4000-8000-000000000001",
-                    full_name: "Siddharth Rao",
-                    email: "participant1@example.edu",
-                    mobile_number: "9876543210",
-                    college_name: "Anna Leela College of Commerce and Economics",
-                    team_name: "ChronoSquad",
-                    team_leader_name: "Siddharth Rao",
-                    number_of_members: 4,
-                    member_names: "Siddharth Rao, Kabir Joshi, Yash Patil, Omkar Sawant",
-                    payment_screenshot_path: "",
-                    payment_status: "pending",
-                    admin_notes: "",
-                    verified_at: null,
-                    created_at: new Date(Date.now() - 3600 * 1000 * 4).toISOString()
-                }
-            ];
-
-            function makeSampleReceiptDataUrl(teamName, amount) {
-                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
-                    <rect width="360" height="240" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
-                    <rect x="20" y="20" width="320" height="44" rx="8" fill="#ecfdf5"/>
-                    <text x="36" y="47" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#059669">UPI Payment Successful</text>
-                    <text x="24" y="96" font-family="Arial, sans-serif" font-size="14" fill="#334155">Paid to: Tantra Utsav - Timeverse</text>
-                    <text x="24" y="124" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a">${amount}</text>
-                    <text x="24" y="156" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Team: ${teamName}</text>
-                    <text x="24" y="182" font-family="Arial, sans-serif" font-size="12" fill="#64748b">Sample preview screenshot (Demo Mode)</text>
-                </svg>`;
-                return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-            }
-
-            if (!isConfigured) {
-                setupBanner.style.display = "block";
-                document.getElementById("demoLoginWrap").style.display = "block";
-            }
-
-            // Authentication Flow
-            async function checkSession() {
-                if (!supabaseClient) return;
-                const { data } = await supabaseClient.auth.getSession();
-                if (data && data.session) {
-                    showDashboard(false);
-                    await fetchRegistrations();
-                } else {
-                    showLogin();
-                }
-            }
-
-            function showLogin() {
-                loginView.style.display = "block";
-                dashboardView.style.display = "none";
-                signOutBtn.style.display = "none";
-                demoBanner.style.display = "none";
-            }
-
-            function showDashboard(demo) {
-                isDemoMode = demo;
-                loginView.style.display = "none";
-                dashboardView.style.display = "block";
-                signOutBtn.style.display = "inline-flex";
-                demoBanner.style.display = demo ? "block" : "none";
-            }
-
-            document.getElementById("loginForm").addEventListener("submit", async function (e) {
-                e.preventDefault();
-                loginError.classList.remove("active");
-
-                if (!supabaseClient) {
-                    loginError.textContent = "Supabase is not configured in supabase-config.js. Use Preview Admin UI below or configure your keys.";
-                    loginError.classList.add("active");
-                    return;
-                }
-
-                const email = document.getElementById("adminEmail").value.trim();
-                const password = document.getElementById("adminPassword").value;
-                const loginBtn = document.getElementById("loginBtn");
-
-                loginBtn.disabled = true;
-                loginBtn.textContent = "Signing in...";
-
-                try {
-                    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-                    if (error) throw error;
-                    showDashboard(false);
-                    await fetchRegistrations();
-                } catch (err) {
-                    loginError.textContent = err.message || "Invalid email or password.";
-                    loginError.classList.add("active");
-                } finally {
-                    loginBtn.disabled = false;
-                    loginBtn.textContent = "Sign In to Dashboard";
-                }
-            });
-
-            document.getElementById("enterDemoBtn").addEventListener("click", function () {
-                allRegistrations = SAMPLE_DATA.map((r) => ({ ...r }));
-                showDashboard(true);
-                renderAll();
-            });
-
-            signOutBtn.addEventListener("click", async function () {
-                if (!isDemoMode && supabaseClient) {
-                    await supabaseClient.auth.signOut();
-                }
-                isDemoMode = false;
-                allRegistrations = [];
-                showLogin();
-            });
-
-            // Fetch Registrations
-            async function fetchRegistrations() {
-                if (isDemoMode) {
-                    renderAll();
-                    return;
-                }
-                const tbody = document.getElementById("registrationsBody");
-                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Loading registrations...</td></tr>';
-
-                const { data, error } = await supabaseClient
-                    .from(cfg.TABLE_NAME || "registrations")
-                    .select("*")
-                    .order("created_at", { ascending: false });
-
-                if (error) {
-                    tbody.innerHTML = `<tr><td colspan="7" class="empty-state" style="color: var(--danger);">Error loading registrations: ${escapeHtml(error.message)}</td></tr>`;
-                    return;
-                }
-
-                allRegistrations = data || [];
-                renderAll();
-            }
-
-            function escapeHtml(str) {
-                return String(str ?? "")
-                    .replace(/&/g, "&amp;")
-                    .replace(/</g, "&lt;")
-                    .replace(/>/g, "&gt;")
-                    .replace(/"/g, "&quot;")
-                    .replace(/'/g, "&#39;");
-            }
-
-            function formatDate(iso) {
-                if (!iso) return "-";
-                const d = new Date(iso);
-                return d.toLocaleString("en-IN", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit"
-                });
-            }
-
-            function getFilteredRows() {
-                const q = document.getElementById("searchInput").value.trim().toLowerCase();
-                const status = document.getElementById("statusFilter").value;
-
-                return allRegistrations.filter((row) => {
-                    if (status !== "all" && row.payment_status !== status) {
-                        return false;
-                    }
-                    if (!q) return true;
-                    const haystack = [
-                        row.full_name,
-                        row.email,
-                        row.mobile_number,
-                        row.college_name,
-                        row.team_name,
-                        row.team_leader_name,
-                        row.member_names
-                    ]
-                        .join(" ")
-                        .toLowerCase();
-                    return haystack.includes(q);
-                });
-            }
-
-            function updateStats() {
-                const total = allRegistrations.length;
-                const verified = allRegistrations.filter((r) => r.payment_status === "verified").length;
-                const pending = allRegistrations.filter((r) => r.payment_status === "pending").length;
-                const participants = allRegistrations.reduce((sum, r) => sum + (Number(r.number_of_members) || 0), 0);
-
-                document.getElementById("statTotal").textContent = total;
-                document.getElementById("statVerified").textContent = verified;
-                document.getElementById("statPending").textContent = pending;
-                document.getElementById("statParticipants").textContent = participants;
-            }
-
-            function renderTable() {
-                const rows = getFilteredRows();
-                const tbody = document.getElementById("registrationsBody");
-                tbody.innerHTML = "";
-
-                if (rows.length === 0) {
-                    const tr = document.createElement("tr");
-                    const td = document.createElement("td");
-                    td.colSpan = 7;
-                    td.className = "empty-state";
-                    td.textContent = allRegistrations.length === 0
-                        ? "No student registrations submitted yet."
-                        : "No registrations match your current search or filter.";
-                    tr.appendChild(td);
-                    tbody.appendChild(tr);
-                    return;
-                }
-
-                rows.forEach((row) => {
-                    const tr = document.createElement("tr");
-
-                    // 1. Student Details
-                    const tdStudent = document.createElement("td");
-                    tdStudent.innerHTML = `
-                        <div class="cell-primary">${escapeHtml(row.full_name)}</div>
-                        <div class="cell-sub">${escapeHtml(row.email)}</div>
-                        <div class="cell-sub">${escapeHtml(row.mobile_number)}</div>
-                    `;
-
-                    // 2. College
-                    const tdCollege = document.createElement("td");
-                    tdCollege.innerHTML = `<div>${escapeHtml(row.college_name)}</div>`;
-
-                    // 3. Team Info
-                    const tdTeam = document.createElement("td");
-                    tdTeam.innerHTML = `
-                        <div class="cell-primary">${escapeHtml(row.team_name)}</div>
-                        <div class="cell-sub">Leader: ${escapeHtml(row.team_leader_name)}</div>
-                        <div class="cell-sub">${escapeHtml(row.number_of_members)} member(s): ${escapeHtml(row.member_names)}</div>
-                    `;
-
-                    // 4. Payment Proof
-                    const tdProof = document.createElement("td");
-                    const viewProofBtn = document.createElement("button");
-                    viewProofBtn.type = "button";
-                    viewProofBtn.className = "btn btn-outline btn-sm";
-                    viewProofBtn.textContent = "View Screenshot";
-                    viewProofBtn.addEventListener("click", () => openModal(row.id));
-                    tdProof.appendChild(viewProofBtn);
-
-                    // 5. Status
-                    const tdStatus = document.createElement("td");
-                    const pill = document.createElement("span");
-                    pill.className = `status-pill status-${row.payment_status || "pending"}`;
-                    pill.textContent = row.payment_status || "pending";
-                    tdStatus.appendChild(pill);
-                    if (row.admin_notes) {
-                        const noteEl = document.createElement("div");
-                        noteEl.className = "cell-sub";
-                        noteEl.textContent = row.admin_notes;
-                        tdStatus.appendChild(noteEl);
-                    }
-
-                    // 6. Submitted
-                    const tdDate = document.createElement("td");
-                    tdDate.innerHTML = `<div class="cell-sub">${escapeHtml(formatDate(row.created_at))}</div>`;
-
-                    // 7. Actions
-                    const tdActions = document.createElement("td");
-                    const actionWrap = document.createElement("div");
-                    actionWrap.className = "action-row";
-
-                    if (row.payment_status !== "verified") {
-                        const verifyBtn = document.createElement("button");
-                        verifyBtn.type = "button";
-                        verifyBtn.className = "btn btn-success btn-sm";
-                        verifyBtn.textContent = "Verify";
-                        verifyBtn.addEventListener("click", () => updatePaymentStatus(row.id, "verified", row.admin_notes || ""));
-                        actionWrap.appendChild(verifyBtn);
-                    }
-
-                    if (row.payment_status !== "rejected") {
-                        const rejectBtn = document.createElement("button");
-                        rejectBtn.type = "button";
-                        rejectBtn.className = "btn btn-danger btn-sm";
-                        rejectBtn.textContent = "Reject";
-                        rejectBtn.addEventListener("click", () => updatePaymentStatus(row.id, "rejected", row.admin_notes || ""));
-                        actionWrap.appendChild(rejectBtn);
-                    }
-
-                    const inspectBtn = document.createElement("button");
-                    inspectBtn.type = "button";
-                    inspectBtn.className = "btn btn-outline btn-sm";
-                    inspectBtn.textContent = "Details";
-                    inspectBtn.addEventListener("click", () => openModal(row.id));
-                    actionWrap.appendChild(inspectBtn);
-
-                    tdActions.appendChild(actionWrap);
-
-                    tr.append(tdStudent, tdCollege, tdTeam, tdProof, tdStatus, tdDate, tdActions);
-                    tbody.appendChild(tr);
-                });
-            }
-
-            function renderAll() {
-                updateStats();
-                renderTable();
-            }
-
-            // Send Verified Confirmation Email via EmailJS
-            async function sendVerificationEmail(row, verifiedAt, adminNotes) {
-                const templateId = cfg.EMAILJS_VERIFIED_TEMPLATE_ID || cfg.EMAILJS_TEMPLATE_ID;
-                if (!cfg.EMAILJS_PUBLIC_KEY || !cfg.EMAILJS_SERVICE_ID || !templateId) {
-                    return { sent: false, error: "EmailJS credentials missing in supabase-config.js" };
-                }
-                if (!row || !row.email) {
-                    return { sent: false, error: "Team lead email not found" };
-                }
-
-                try {
-                    let emailjsClient = window.emailjs;
-                    if (!emailjsClient) {
-                        const emailjsMod = await import("https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm");
-                        emailjsClient = emailjsMod.default || emailjsMod;
-                    }
-
-                    emailjsClient.init({ publicKey: cfg.EMAILJS_PUBLIC_KEY });
-
-                    const organizerEmail = cfg.ORGANIZER_EMAIL || "tantrautsav26@gmail.com";
-                    const feePerPerson = Number(cfg.FEE_PER_PERSON) > 0 ? Number(cfg.FEE_PER_PERSON) : 100;
-                    const memberCount = Number(row.number_of_members) || 2;
-                    const feeAmount = memberCount * feePerPerson;
-                    const leaderName = row.team_leader_name || row.full_name || "Team Lead";
-                    const shortRegId = String(row.id || "").slice(0, 8).toUpperCase();
-
-                    await emailjsClient.send(
-                        cfg.EMAILJS_SERVICE_ID,
-                        templateId,
-                        {
-                            to_email: row.email,
-                            user_email: row.email,
-                            email: row.email,
-                            to_name: leaderName,
-                            name: leaderName,
-                            from_email: organizerEmail,
-                            reply_to: organizerEmail,
-                            registration_id: shortRegId,
-                            team_name: row.team_name || "",
-                            team_leader_name: leaderName,
-                            mobile_number: row.mobile_number || "",
-                            college_name: row.college_name || "",
-                            number_of_members: String(memberCount),
-                            member_names: row.member_names || "",
-                            fee_amount: `₹${feeAmount}`,
-                            payment_status: "VERIFIED - Confirmed for Battle Beyond Time (BGMI) 2026",
-                            verified_at: verifiedAt ? new Date(verifiedAt).toLocaleString("en-IN") : "",
-                            admin_notes: adminNotes || "Payment verified by Admin"
-                        },
-                        { publicKey: cfg.EMAILJS_PUBLIC_KEY }
-                    );
-                    return { sent: true };
-                } catch (err) {
-                    const reason = err?.text || err?.message || "Unknown EmailJS error";
-                    console.warn("Verification EmailJS send failed:", err);
-                    return { sent: false, error: reason };
-                }
-            }
-
-            // Update Payment Verification Status
-            async function updatePaymentStatus(recordId, newStatus, adminNotes) {
-                const verifiedAt = newStatus === "verified" ? new Date().toISOString() : null;
-                const targetRow = allRegistrations.find((r) => r.id === recordId);
-
-                if (isDemoMode) {
-                    allRegistrations = allRegistrations.map((r) =>
-                        r.id === recordId
-                            ? { ...r, payment_status: newStatus, admin_notes: adminNotes, verified_at: verifiedAt }
-                            : r
-                    );
-                    renderAll();
-                    if (activeRecordId === recordId) {
-                        syncModalStatus(newStatus);
-                    }
-                    return;
-                }
-
-                const { error } = await supabaseClient
-                    .from(cfg.TABLE_NAME || "registrations")
-                    .update({
-                        payment_status: newStatus,
-                        admin_notes: adminNotes,
-                        verified_at: verifiedAt
-                    })
-                    .eq("id", recordId);
-
-                if (error) {
-                    alert("Could not update payment status: " + error.message);
-                    return;
-                }
-
-                allRegistrations = allRegistrations.map((r) =>
-                    r.id === recordId
-                        ? { ...r, payment_status: newStatus, admin_notes: adminNotes, verified_at: verifiedAt }
-                        : r
-                );
-                renderAll();
-                if (activeRecordId === recordId) {
-                    syncModalStatus(newStatus);
-                }
-
-                if (newStatus === "verified" && targetRow) {
-                    const emailRes = await sendVerificationEmail(targetRow, verifiedAt, adminNotes);
-                    if (emailRes.sent) {
-                        alert(`Payment verified! Confirmation email sent to ${targetRow.email}.`);
-                    } else {
-                        alert(`Payment verified in database, but email could not be sent: ${emailRes.error}`);
-                    }
-                }
-            }
-
-            // Modal Handling
-            const detailModal = document.getElementById("detailModal");
-            const modalDetails = document.getElementById("modalDetails");
-            const modalProofFrame = document.getElementById("modalProofFrame");
-            const openImageLink = document.getElementById("openImageLink");
-            const adminNotesInput = document.getElementById("adminNotesInput");
-            const modalStatusLabel = document.getElementById("modalStatusLabel");
-
-            function syncModalStatus(status) {
-                modalStatusLabel.className = `status-pill status-${status}`;
-                modalStatusLabel.textContent = status;
-            }
-
-            async function openModal(recordId) {
-                const row = allRegistrations.find((r) => r.id === recordId);
-                if (!row) return;
-
-                activeRecordId = recordId;
-                syncModalStatus(row.payment_status || "pending");
-                adminNotesInput.value = row.admin_notes || "";
-
-                modalDetails.innerHTML = "";
-                const fields = [
-                    ["Registration ID", row.id],
-                    ["Full Name", row.full_name],
-                    ["Email Address", row.email],
-                    ["Mobile Number", row.mobile_number],
-                    ["College / University", row.college_name],
-                    ["Team Name", row.team_name],
-                    ["Team Leader Name", row.team_leader_name],
-                    ["Number of Team Members", String(row.number_of_members)],
-                    ["Member Names", row.member_names],
-                    ["Submitted At", formatDate(row.created_at)],
-                    ["Verified At", row.verified_at ? formatDate(row.verified_at) : "Not verified yet"]
-                ];
-
-                fields.forEach(([label, val]) => {
-                    const box = document.createElement("div");
-                    box.className = "detail-item";
-                    const l = document.createElement("div");
-                    l.className = "detail-label";
-                    l.textContent = label;
-                    const v = document.createElement("div");
-                    v.className = "detail-value";
-                    v.textContent = val || "-";
-                    box.append(l, v);
-                    modalDetails.appendChild(box);
-                });
-
-                openImageLink.style.display = "none";
-                modalProofFrame.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem;">Loading payment screenshot...</span>';
-                detailModal.classList.add("active");
-
-                if (isDemoMode) {
-                    const demoUrl = makeSampleReceiptDataUrl(row.team_name, "₹200");
-                    modalProofFrame.innerHTML = "";
-                    const img = document.createElement("img");
-                    img.src = demoUrl;
-                    img.alt = "Sample Payment Screenshot";
-                    modalProofFrame.appendChild(img);
-                    return;
-                }
-
-                if (!row.payment_screenshot_path) {
-                    modalProofFrame.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem;">No screenshot uploaded.</span>';
-                    return;
-                }
-
-                try {
-                    const bucket = cfg.STORAGE_BUCKET || "payment-screenshots";
-                    const { data, error } = await supabaseClient
-                        .storage
-                        .from(bucket)
-                        .createSignedUrl(row.payment_screenshot_path, 3600);
-
-                    if (error || !data?.signedUrl) {
-                        throw new Error(error?.message || "Unable to generate screenshot URL");
-                    }
-
-                    modalProofFrame.innerHTML = "";
-                    const img = document.createElement("img");
-                    img.src = data.signedUrl;
-                    img.alt = "Payment Screenshot";
-                    modalProofFrame.appendChild(img);
-
-                    openImageLink.href = data.signedUrl;
-                    openImageLink.style.display = "inline-flex";
-                } catch (err) {
-                    modalProofFrame.innerHTML = `<span style="color: var(--danger); font-size: 0.85rem;">Failed to load screenshot: ${escapeHtml(err.message)}</span>`;
-                }
-            }
-
-            function closeModal() {
-                detailModal.classList.remove("active");
-                activeRecordId = null;
-            }
-
-            document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-            detailModal.addEventListener("click", function (e) {
-                if (e.target === detailModal) closeModal();
-            });
-
-            document.getElementById("markVerifiedBtn").addEventListener("click", () => {
-                if (activeRecordId) updatePaymentStatus(activeRecordId, "verified", adminNotesInput.value.trim());
-            });
-            document.getElementById("markRejectedBtn").addEventListener("click", () => {
-                if (activeRecordId) updatePaymentStatus(activeRecordId, "rejected", adminNotesInput.value.trim());
-            });
-            document.getElementById("markPendingBtn").addEventListener("click", () => {
-                if (activeRecordId) updatePaymentStatus(activeRecordId, "pending", adminNotesInput.value.trim());
-            });
-
-            // Dataset Downloads (CSV & JSON)
-            function csvEscape(value) {
-                const str = String(value ?? "");
-                if (/[",\r\n]/.test(str)) {
-                    return '"' + str.replace(/"/g, '""') + '"';
-                }
-                return str;
-            }
-
-            function triggerDownload(filename, content, mimeType) {
-                const blob = new Blob([content], { type: mimeType });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            }
-
-            document.getElementById("downloadCsvBtn").addEventListener("click", function () {
-                const rows = getFilteredRows();
-                if (rows.length === 0) {
-                    alert("No registration records to download.");
-                    return;
-                }
-
-                const headers = [
-                    "Registration ID",
-                    "Full Name",
-                    "Email Address",
-                    "Mobile Number",
-                    "College / University",
-                    "Team Name",
-                    "Team Leader Name",
-                    "Number of Team Members",
-                    "Member Names",
-                    "Payment Status",
-                    "Admin Notes",
-                    "Verified At",
-                    "Submitted At",
-                    "Payment Screenshot Path"
-                ];
-
-                const lines = [headers.map(csvEscape).join(",")];
-                rows.forEach((r) => {
-                    lines.push([
-                        r.id,
-                        r.full_name,
-                        r.email,
-                        r.mobile_number,
-                        r.college_name,
-                        r.team_name,
-                        r.team_leader_name,
-                        r.number_of_members,
-                        r.member_names,
-                        r.payment_status,
-                        r.admin_notes || "",
-                        r.verified_at || "",
-                        r.created_at || "",
-                        r.payment_screenshot_path || ""
-                    ].map(csvEscape).join(","));
-                });
-
-                const stamp = new Date().toISOString().slice(0, 10);
-                // UTF-8 BOM ensures Excel opens names and symbols cleanly
-                triggerDownload(`timeverse-registrations-${stamp}.csv`, "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8;");
-            });
-
-            document.getElementById("downloadJsonBtn").addEventListener("click", function () {
-                const rows = getFilteredRows();
-                if (rows.length === 0) {
-                    alert("No registration records to download.");
-                    return;
-                }
-                const stamp = new Date().toISOString().slice(0, 10);
-                triggerDownload(`timeverse-registrations-${stamp}.json`, JSON.stringify(rows, null, 2), "application/json;charset=utf-8;");
-            });
-
-            // Filters & Refresh
-            document.getElementById("searchInput").addEventListener("input", renderTable);
-            document.getElementById("statusFilter").addEventListener("change", renderTable);
-            document.getElementById("refreshBtn").addEventListener("click", fetchRegistrations);
-
-            // Init
-            checkSession();
-        })();
-    </script>
+    <div class="panel">
+      <div class="toolbar">
+        <div class="toolbar-filters">
+          <input type="text" class="search-input" id="searchInput" placeholder="Search squad, player, email, mobile, college...">
+          <select class="status-select" id="statusFilter">
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="verified">Verified</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="refreshBtn">Refresh</button>
+          <button type="button" class="btn btn-outline btn-sm" id="downloadJsonBtn">Download JSON</button>
+          <button type="button" class="btn btn-primary btn-sm" id="downloadCsvBtn">Download CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Team Lead</th><th>College / University</th><th>Squad</th><th>Payment Proof</th><th>Payment Status</th><th>Submitted</th><th>Actions</th></tr></thead>
+          <tbody id="registrationsBody"><tr><td colspan="7" class="empty-state">Loading registrations...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Squad Details &amp; Payment Verification</h3>
+      <button type="button" class="btn btn-outline btn-sm" id="closeModalBtn">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-list" id="modalDetails"></div>
+      <div class="proof-panel">
+        <div class="detail-label">Payment Screenshot</div>
+        <div class="proof-frame" id="modalProofFrame"><span style="color:var(--text-muted);font-size:.85rem">Loading screenshot...</span></div>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" id="openImageLink" style="display:none">Open Full Screenshot in New Tab</a>
+        <div class="form-field" style="margin:6px 0 0">
+          <label for="adminNotesInput">Admin Notes / Transaction Reference (optional)</label>
+          <textarea id="adminNotesInput" rows="3" placeholder="e.g., UPI Ref #432198 verified · Room 412"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span id="modalStatusLabel" class="status-pill status-pending">pending</span>
+      <div class="verify-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="markPendingBtn">Mark Pending</button>
+        <button type="button" class="btn btn-danger btn-sm" id="markRejectedBtn">Reject Payment</button>
+        <button type="button" class="btn btn-success btn-sm" id="markVerifiedBtn">Verify Payment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const cfg = window.TIMEVERSE_CONFIG || window.BGMI_CONFIG || {};
+  const SQUAD_SIZE = 4;
+  const TABLE = cfg.TABLE_NAME || "registrations_bgmi";
+  const FEE_PER_PERSON = Number(cfg.FEE_PER_PERSON) > 0 ? Number(cfg.FEE_PER_PERSON) : 100;
+  const SQUAD_FEE = SQUAD_SIZE * FEE_PER_PERSON;
+  const ORGANIZER_EMAIL = cfg.ORGANIZER_EMAIL || "tantrautsav26@gmail.com";
+
+  const isConfigured = cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_URL !== "YOUR_SUPABASE_URL" && cfg.SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+  const supabaseClient = isConfigured && window.supabase ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+
+  const $ = (id) => document.getElementById(id);
+  const loginView = $("loginView"), dashboardView = $("dashboardView"), signOutBtn = $("signOutBtn");
+  const setupBanner = $("setupBanner"), demoBanner = $("demoBanner"), loginError = $("loginError");
+
+  let isDemoMode = false, allRegistrations = [], activeRecordId = null;
+
+  const ago = (h) => new Date(Date.now() - 3600000 * h).toISOString();
+  const SAMPLE_DATA = [
+    { id: "a1b2c3d4-0001-4000-8000-000000000001", full_name: "Siddharth Rao", email: "participant1@example.edu", mobile_number: "9876543210", college_name: "Anna Leela College of Commerce and Economics", team_name: "Chicken Dinner Crew", team_leader_name: "Siddharth Rao", number_of_members: 4, member_names: "Siddharth Rao, Kabir Joshi, Yash Patil, Omkar Sawant", payment_screenshot_path: "", payment_status: "pending", admin_notes: "", verified_at: null, created_at: ago(4) },
+    { id: "a1b2c3d4-0002-4000-8000-000000000002", full_name: "Aditi Shetty", email: "participant2@example.edu", mobile_number: "9123456780", college_name: "Shobha Jayaram Shetty College for BMS", team_name: "Blue Zone Survivors", team_leader_name: "Aditi Shetty", number_of_members: 4, member_names: "Aditi Shetty, Riya Nair, Neha Kulkarni, Pooja Iyer", payment_screenshot_path: "", payment_status: "verified", admin_notes: "UPI Ref #432198 verified", verified_at: ago(20), created_at: ago(26) }
+  ];
+
+  function makeSampleReceiptDataUrl(teamName, amount) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240"><rect width="360" height="240" rx="12" fill="#f8fafc" stroke="#cbd5e1"/><rect x="20" y="20" width="320" height="44" rx="8" fill="#ecfdf5"/><text x="36" y="47" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#059669">UPI Payment Successful</text><text x="24" y="96" font-family="Arial,sans-serif" font-size="14" fill="#334155">Paid to: Tantra Utsav - BGMI</text><text x="24" y="124" font-family="Arial,sans-serif" font-size="22" font-weight="bold" fill="#0f172a">${escapeHtml(amount)}</text><text x="24" y="156" font-family="Arial,sans-serif" font-size="13" fill="#64748b">Squad: ${escapeHtml(teamName)}</text><text x="24" y="182" font-family="Arial,sans-serif" font-size="12" fill="#64748b">Sample preview screenshot (Demo Mode)</text></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  if (!isConfigured) { setupBanner.style.display = "block"; $("demoLoginWrap").style.display = "block"; }
+
+  // Auth
+  async function checkSession() {
+    if (!supabaseClient) return;
+    const { data } = await supabaseClient.auth.getSession();
+    if (data && data.session) { showDashboard(false); await fetchRegistrations(); } else showLogin();
+  }
+  function showLogin() { loginView.style.display = "block"; dashboardView.style.display = "none"; signOutBtn.style.display = "none"; demoBanner.style.display = "none"; }
+  function showDashboard(demo) {
+    isDemoMode = demo; loginView.style.display = "none"; dashboardView.style.display = "block";
+    signOutBtn.style.display = "inline-flex"; demoBanner.style.display = demo ? "block" : "none";
+  }
+
+  $("loginForm").addEventListener("submit", async function (e) {
+    e.preventDefault(); loginError.classList.remove("active");
+    if (!supabaseClient) { loginError.textContent = "Supabase is not configured in supabase-config.js. Use the demo preview or add your keys."; loginError.classList.add("active"); return; }
+    const email = $("adminEmail").value.trim(), password = $("adminPassword").value, btn = $("loginBtn");
+    btn.disabled = true; btn.textContent = "Signing in...";
+    try {
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      showDashboard(false); await fetchRegistrations();
+    } catch (err) {
+      loginError.textContent = err.message || "Invalid email or password."; loginError.classList.add("active");
+    } finally { btn.disabled = false; btn.textContent = "Sign In to Dashboard"; }
+  });
+
+  $("enterDemoBtn").addEventListener("click", () => { allRegistrations = SAMPLE_DATA.map((r) => ({ ...r })); showDashboard(true); renderAll(); });
+  signOutBtn.addEventListener("click", async () => {
+    if (!isDemoMode && supabaseClient) await supabaseClient.auth.signOut();
+    isDemoMode = false; allRegistrations = []; showLogin();
+  });
+
+  // Data
+  async function fetchRegistrations() {
+    if (isDemoMode) { renderAll(); return; }
+    const tbody = $("registrationsBody");
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Loading registrations...</td></tr>';
+    const { data, error } = await supabaseClient.from(TABLE).select("*").order("created_at", { ascending: false });
+    if (error) {
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-state" style="color:var(--danger)">Error loading registrations from "${escapeHtml(TABLE)}": ${escapeHtml(error.message)}<br><small>Check that supabase-setup.sql was run and you signed in with the admin email.</small></td></tr>`;
+      return;
+    }
+    allRegistrations = data || []; renderAll();
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function formatDate(iso) {
+    if (!iso) return "-";
+    return new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function getFilteredRows() {
+    const q = $("searchInput").value.trim().toLowerCase(), status = $("statusFilter").value;
+    return allRegistrations.filter((r) => {
+      if (status !== "all" && r.payment_status !== status) return false;
+      if (!q) return true;
+      return [r.full_name, r.email, r.mobile_number, r.college_name, r.team_name, r.team_leader_name, r.member_names].join(" ").toLowerCase().includes(q);
+    });
+  }
+
+  function updateStats() {
+    const verified = allRegistrations.filter((r) => r.payment_status === "verified");
+    $("statTotal").textContent = allRegistrations.length;
+    $("statVerified").textContent = verified.length;
+    $("statPending").textContent = allRegistrations.filter((r) => r.payment_status === "pending").length;
+    $("statParticipants").textContent = allRegistrations.reduce((s, r) => s + (Number(r.number_of_members) || 0), 0);
+    $("statFees").textContent = "₹" + verified.reduce((s, r) => s + (Number(r.number_of_members) || SQUAD_SIZE) * FEE_PER_PERSON, 0).toLocaleString("en-IN");
+  }
+
+  function renderTable() {
+    const rows = getFilteredRows(), tbody = $("registrationsBody");
+    tbody.innerHTML = "";
+    if (rows.length === 0) {
+      const tr = document.createElement("tr"), td = document.createElement("td");
+      td.colSpan = 7; td.className = "empty-state";
+      td.textContent = allRegistrations.length === 0 ? "No squad registrations submitted yet." : "No registrations match your current search or filter.";
+      tr.appendChild(td); tbody.appendChild(tr); return;
+    }
+
+    rows.forEach((row) => {
+      const tr = document.createElement("tr");
+      const mk = (html) => { const td = document.createElement("td"); td.innerHTML = html; return td; };
+
+      const tdLead = mk(`<div class="cell-primary">${escapeHtml(row.full_name)}</div><div class="cell-sub">${escapeHtml(row.email)}</div><div class="cell-sub">${escapeHtml(row.mobile_number)}</div>`);
+      const tdCollege = mk(`<div>${escapeHtml(row.college_name)}</div>`);
+      const tdSquad = mk(`<div class="cell-primary">${escapeHtml(row.team_name)}</div><div class="cell-sub">Leader: ${escapeHtml(row.team_leader_name)}</div><div class="cell-sub">${escapeHtml(row.number_of_members)} players: ${escapeHtml(row.member_names)}</div>`);
+
+      const tdProof = document.createElement("td");
+      const proofBtn = document.createElement("button");
+      proofBtn.type = "button"; proofBtn.className = "btn btn-outline btn-sm"; proofBtn.textContent = "View Screenshot";
+      proofBtn.addEventListener("click", () => openModal(row.id)); tdProof.appendChild(proofBtn);
+
+      const tdStatus = document.createElement("td");
+      const pill = document.createElement("span");
+      pill.className = `status-pill status-${row.payment_status || "pending"}`; pill.textContent = row.payment_status || "pending";
+      tdStatus.appendChild(pill);
+      if (row.admin_notes) { const n = document.createElement("div"); n.className = "cell-sub"; n.textContent = row.admin_notes; tdStatus.appendChild(n); }
+
+      const tdDate = mk(`<div class="cell-sub">${escapeHtml(formatDate(row.created_at))}</div>`);
+
+      const tdActions = document.createElement("td"), wrap = document.createElement("div");
+      wrap.className = "action-row";
+      const addBtn = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = `btn ${cls} btn-sm`; b.textContent = label; b.addEventListener("click", fn); wrap.appendChild(b); };
+      if (row.payment_status !== "verified") addBtn("Verify", "btn-success", () => { if (confirm(`Verify payment for "${row.team_name}"? A confirmation email will be sent to ${row.email}.`)) updatePaymentStatus(row.id, "verified", row.admin_notes || ""); });
+      if (row.payment_status !== "rejected") addBtn("Reject", "btn-danger", () => { if (confirm(`Reject payment for "${row.team_name}"?`)) updatePaymentStatus(row.id, "rejected", row.admin_notes || ""); });
+      addBtn("Details", "btn-outline", () => openModal(row.id));
+      tdActions.appendChild(wrap);
+
+      tr.append(tdLead, tdCollege, tdSquad, tdProof, tdStatus, tdDate, tdActions);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderAll() { updateStats(); renderTable(); }
+
+  // Verified email
+  async function sendVerificationEmail(row, verifiedAt, adminNotes) {
+    const templateId = cfg.EMAILJS_VERIFIED_TEMPLATE_ID || cfg.EMAILJS_TEMPLATE_ID;
+    if (!cfg.EMAILJS_PUBLIC_KEY || !cfg.EMAILJS_SERVICE_ID || !templateId) return { sent: false, error: "EmailJS credentials missing in supabase-config.js" };
+    if (!row || !row.email) return { sent: false, error: "Team lead email not found" };
+    try {
+      let client = window.emailjs;
+      if (!client) { const mod = await import("https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm"); client = mod.default || mod; }
+      client.init({ publicKey: cfg.EMAILJS_PUBLIC_KEY });
+      const count = Number(row.number_of_members) || SQUAD_SIZE;
+      const leader = row.team_leader_name || row.full_name || "Team Lead";
+      await client.send(cfg.EMAILJS_SERVICE_ID, templateId, {
+        to_email: row.email, user_email: row.email, email: row.email, to_name: leader, name: leader,
+        from_email: ORGANIZER_EMAIL, reply_to: ORGANIZER_EMAIL,
+        registration_id: String(row.id || "").slice(0, 8).toUpperCase(),
+        team_name: row.team_name || "", team_leader_name: leader, mobile_number: row.mobile_number || "",
+        college_name: row.college_name || "", number_of_members: String(count), member_names: row.member_names || "",
+        fee_amount: `₹${count * FEE_PER_PERSON}`,
+        payment_status: "VERIFIED - Confirmed for Battle Beyond Time (BGMI) 2026",
+        event_name: "Battle Beyond Time (BGMI) 2026",
+        verified_at: verifiedAt ? new Date(verifiedAt).toLocaleString("en-IN") : "",
+        admin_notes: adminNotes || "Payment verified by Admin"
+      }, { publicKey: cfg.EMAILJS_PUBLIC_KEY });
+      return { sent: true };
+    } catch (err) {
+      console.warn("Verification EmailJS send failed:", err);
+      return { sent: false, error: err?.text || err?.message || "Unknown EmailJS error" };
+    }
+  }
+
+  async function updatePaymentStatus(recordId, newStatus, adminNotes) {
+    const verifiedAt = newStatus === "verified" ? new Date().toISOString() : null;
+    const targetRow = allRegistrations.find((r) => r.id === recordId);
+    const wasVerified = targetRow?.payment_status === "verified";
+
+    const applyLocal = () => {
+      allRegistrations = allRegistrations.map((r) => r.id === recordId ? { ...r, payment_status: newStatus, admin_notes: adminNotes, verified_at: verifiedAt } : r);
+      renderAll();
+      if (activeRecordId === recordId) syncModalStatus(newStatus);
+    };
+
+    if (isDemoMode) { applyLocal(); return; }
+
+    const { error } = await supabaseClient.from(TABLE).update({ payment_status: newStatus, admin_notes: adminNotes, verified_at: verifiedAt }).eq("id", recordId);
+    if (error) { alert("Could not update payment status: " + error.message); return; }
+    applyLocal();
+
+    // Email only on a fresh verification (avoids duplicate emails)
+    if (newStatus === "verified" && targetRow && !wasVerified) {
+      const res = await sendVerificationEmail(targetRow, verifiedAt, adminNotes);
+      alert(res.sent ? `Payment verified! Confirmation email sent to ${targetRow.email}.` : `Payment verified in database, but email could not be sent: ${res.error}`);
+    }
+  }
+
+  // Modal
+  const detailModal = $("detailModal"), modalDetails = $("modalDetails"), modalProofFrame = $("modalProofFrame");
+  const openImageLink = $("openImageLink"), adminNotesInput = $("adminNotesInput"), modalStatusLabel = $("modalStatusLabel");
+
+  function syncModalStatus(status) { modalStatusLabel.className = `status-pill status-${status}`; modalStatusLabel.textContent = status; }
+
+  async function openModal(recordId) {
+    const row = allRegistrations.find((r) => r.id === recordId);
+    if (!row) return;
+    activeRecordId = recordId;
+    syncModalStatus(row.payment_status || "pending");
+    adminNotesInput.value = row.admin_notes || "";
+
+    modalDetails.innerHTML = "";
+    [["Registration ID", row.id], ["Team Lead", row.full_name], ["Email Address", row.email], ["Mobile Number", row.mobile_number], ["College / University", row.college_name], ["Squad Name", row.team_name], ["Squad Leader", row.team_leader_name], ["Players", String(row.number_of_members)], ["Player Names", row.member_names], ["Fee Payable", `₹${(Number(row.number_of_members) || SQUAD_SIZE) * FEE_PER_PERSON}`], ["Submitted At", formatDate(row.created_at)], ["Verified At", row.verified_at ? formatDate(row.verified_at) : "Not verified yet"]].forEach(([label, val]) => {
+      const box = document.createElement("div"); box.className = "detail-item";
+      const l = document.createElement("div"); l.className = "detail-label"; l.textContent = label;
+      const v = document.createElement("div"); v.className = "detail-value"; v.textContent = val || "-";
+      box.append(l, v); modalDetails.appendChild(box);
+    });
+
+    openImageLink.style.display = "none";
+    modalProofFrame.innerHTML = '<span style="color:var(--text-muted);font-size:.85rem">Loading payment screenshot...</span>';
+    detailModal.classList.add("active");
+
+    const showImg = (src, alt) => { modalProofFrame.innerHTML = ""; const img = document.createElement("img"); img.src = src; img.alt = alt; modalProofFrame.appendChild(img); };
+
+    if (isDemoMode) { showImg(makeSampleReceiptDataUrl(row.team_name, `₹${SQUAD_FEE}`), "Sample Payment Screenshot"); return; }
+    if (!row.payment_screenshot_path) { modalProofFrame.innerHTML = '<span style="color:var(--text-muted);font-size:.85rem">No screenshot uploaded.</span>'; return; }
+
+    try {
+      const { data, error } = await supabaseClient.storage.from(cfg.STORAGE_BUCKET || "payment-screenshots").createSignedUrl(row.payment_screenshot_path, 3600);
+      if (error || !data?.signedUrl) throw new Error(error?.message || "Unable to generate screenshot URL");
+      if (activeRecordId !== recordId) return;
+      showImg(data.signedUrl, "Payment Screenshot");
+      openImageLink.href = data.signedUrl; openImageLink.style.display = "inline-flex";
+    } catch (err) {
+      modalProofFrame.innerHTML = `<span style="color:var(--danger);font-size:.85rem">Failed to load screenshot: ${escapeHtml(err.message)}</span>`;
+    }
+  }
+
+  function closeModal() { detailModal.classList.remove("active"); activeRecordId = null; }
+  $("closeModalBtn").addEventListener("click", closeModal);
+  detailModal.addEventListener("click", (e) => { if (e.target === detailModal) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+  const notes = () => adminNotesInput.value.trim();
+  $("markVerifiedBtn").addEventListener("click", () => { if (activeRecordId) updatePaymentStatus(activeRecordId, "verified", notes()); });
+  $("markRejectedBtn").addEventListener("click", () => { if (activeRecordId) updatePaymentStatus(activeRecordId, "rejected", notes()); });
+  $("markPendingBtn").addEventListener("click", () => { if (activeRecordId) updatePaymentStatus(activeRecordId, "pending", notes()); });
+
+  // Downloads
+  const csvEscape = (v) => { const s = String(v ?? ""); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  function triggerDownload(filename, content, mime) {
+    const url = URL.createObjectURL(new Blob([content], { type: mime }));
+    const a = document.createElement("a"); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  }
+
+  $("downloadCsvBtn").addEventListener("click", () => {
+    const rows = getFilteredRows();
+    if (!rows.length) { alert("No registration records to download."); return; }
+    const headers = ["Registration ID", "Team Lead", "Email Address", "Mobile Number", "College / University", "Squad Name", "Squad Leader", "Players", "Player Names", "Fee (INR)", "Payment Status", "Admin Notes", "Verified At", "Submitted At", "Payment Screenshot Path"];
+    const lines = [headers.map(csvEscape).join(",")];
+    rows.forEach((r) => lines.push([r.id, r.full_name, r.email, r.mobile_number, r.college_name, r.team_name, r.team_leader_name, r.number_of_members, r.member_names, (Number(r.number_of_members) || SQUAD_SIZE) * FEE_PER_PERSON, r.payment_status, r.admin_notes || "", r.verified_at || "", r.created_at || "", r.payment_screenshot_path || ""].map(csvEscape).join(",")));
+    triggerDownload(`bgmi-registrations-${new Date().toISOString().slice(0, 10)}.csv`, "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8;");
+  });
+
+  $("downloadJsonBtn").addEventListener("click", () => {
+    const rows = getFilteredRows();
+    if (!rows.length) { alert("No registration records to download."); return; }
+    triggerDownload(`bgmi-registrations-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(rows, null, 2), "application/json;charset=utf-8;");
+  });
+
+  $("searchInput").addEventListener("input", renderTable);
+  $("statusFilter").addEventListener("change", renderTable);
+  $("refreshBtn").addEventListener("click", fetchRegistrations);
+
+  checkSession();
+})();
+</script>
 </body>
 </html>
-
