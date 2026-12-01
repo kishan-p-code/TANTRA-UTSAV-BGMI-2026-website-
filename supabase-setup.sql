@@ -47,7 +47,7 @@ create policy "Allow authenticated admins to view registrations"
     for select
     to authenticated
     using (
-        lower(auth.jwt() ->> 'email') = 'tantrautsav26@gmail.com'
+        lower(auth.jwt() ->> 'email') = 'annaleelawork@gmail.com'
     );
 
 drop policy if exists "Allow authenticated admins to update registrations" on public.registrations_bgmi;
@@ -56,10 +56,10 @@ create policy "Allow authenticated admins to update registrations"
     for update
     to authenticated
     using (
-        lower(auth.jwt() ->> 'email') = 'tantrautsav26@gmail.com'
+        lower(auth.jwt() ->> 'email') = 'annaleelawork@gmail.com'
     )
     with check (
-        lower(auth.jwt() ->> 'email') = 'tantrautsav26@gmail.com'
+        lower(auth.jwt() ->> 'email') = 'annaleelawork@gmail.com'
     );
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -91,5 +91,5 @@ create policy "Allow authenticated admins to read screenshots"
     to authenticated
     using (
         bucket_id = 'payment-screenshots'
-        and lower(auth.jwt() ->> 'email') = 'tantrautsav26@gmail.com'
+        and lower(auth.jwt() ->> 'email') = 'annaleelawork@gmail.com'
     );

@@ -100,6 +100,7 @@ tbody tr:hover{background:#fffbf5}
       <h1>Battle Beyond Time (BGMI) 2026</h1>
     </div>
     <div class="nav-actions">
+      <span id="adminUserBadge" class="cell-sub" style="display:none;margin:0;font-weight:600"></span>
       <a href="./register.html" class="btn btn-outline btn-sm">Registration Form</a>
       <a href="./index.html" class="btn btn-outline btn-sm">Event Home</a>
       <button type="button" class="btn btn-outline btn-sm" id="signOutBtn" style="display:none">Sign Out</button>
@@ -116,7 +117,7 @@ tbody tr:hover{background:#fffbf5}
     <p>Sign in with your Supabase admin account to view squad registrations, verify payments, and download the dataset.</p>
     <div class="error-box" id="loginError"></div>
     <form id="loginForm">
-      <div class="form-field"><label for="adminEmail">Admin Email</label><input type="email" id="adminEmail" value="tantrautsav26@gmail.com" required></div>
+      <div class="form-field"><label for="adminEmail">Admin Email</label><input type="email" id="adminEmail" placeholder="Enter your email" required></div>
       <div class="form-field"><label for="adminPassword">Password</label><input type="password" id="adminPassword" placeholder="Enter your password" required></div>
       <button type="submit" class="btn btn-primary" id="loginBtn" style="width:100%">Sign In to Dashboard</button>
     </form>
@@ -197,16 +198,16 @@ tbody tr:hover{background:#fffbf5}
   const TABLE = cfg.TABLE_NAME || "registrations_bgmi";
   const FEE_PER_PERSON = Number(cfg.FEE_PER_PERSON) > 0 ? Number(cfg.FEE_PER_PERSON) : 100;
   const SQUAD_FEE = SQUAD_SIZE * FEE_PER_PERSON;
-  const ORGANIZER_EMAIL = cfg.ORGANIZER_EMAIL || "tantrautsav26@gmail.com";
+  const ORGANIZER_EMAIL = cfg.ORGANIZER_EMAIL || "annaleelawork@gmail.com";
 
   const isConfigured = cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && cfg.SUPABASE_URL !== "YOUR_SUPABASE_URL" && cfg.SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
   const supabaseClient = isConfigured && window.supabase ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
 
   const $ = (id) => document.getElementById(id);
-  const loginView = $("loginView"), dashboardView = $("dashboardView"), signOutBtn = $("signOutBtn");
+  const loginView = $("loginView"), dashboardView = $("dashboardView"), signOutBtn = $("signOutBtn"), adminUserBadge = $("adminUserBadge");
   const setupBanner = $("setupBanner"), demoBanner = $("demoBanner"), loginError = $("loginError");
 
-  let isDemoMode = false, allRegistrations = [], activeRecordId = null;
+  let isDemoMode = false, currentAdminEmail = "", allRegistrations = [], activeRecordId = null;
 
   const ago = (h) => new Date(Date.now() - 3600000 * h).toISOString();
   const SAMPLE_DATA = [
@@ -225,11 +226,14 @@ tbody tr:hover{background:#fffbf5}
   async function checkSession() {
     if (!supabaseClient) return;
     const { data } = await supabaseClient.auth.getSession();
-    if (data && data.session) { showDashboard(false); await fetchRegistrations(); } else showLogin();
+    if (data && data.session) { showDashboard(false, data.session.user?.email || ""); await fetchRegistrations(); } else showLogin();
   }
-  function showLogin() { loginView.style.display = "block"; dashboardView.style.display = "none"; signOutBtn.style.display = "none"; demoBanner.style.display = "none"; }
-  function showDashboard(demo) {
-    isDemoMode = demo; loginView.style.display = "none"; dashboardView.style.display = "block";
+  function showLogin() { currentAdminEmail = ""; adminUserBadge.style.display = "none"; loginView.style.display = "block"; dashboardView.style.display = "none"; signOutBtn.style.display = "none"; demoBanner.style.display = "none"; }
+  function showDashboard(demo, userEmail) {
+    isDemoMode = demo; currentAdminEmail = demo ? "demo" : (userEmail || "");
+    if (!demo && currentAdminEmail) { adminUserBadge.textContent = "Signed in: " + currentAdminEmail; adminUserBadge.style.display = "inline"; }
+    else { adminUserBadge.style.display = "none"; }
+    loginView.style.display = "none"; dashboardView.style.display = "block";
     signOutBtn.style.display = "inline-flex"; demoBanner.style.display = demo ? "block" : "none";
   }
 
@@ -239,9 +243,9 @@ tbody tr:hover{background:#fffbf5}
     const email = $("adminEmail").value.trim(), password = $("adminPassword").value, btn = $("loginBtn");
     btn.disabled = true; btn.textContent = "Signing in...";
     try {
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      showDashboard(false); await fetchRegistrations();
+      showDashboard(false, data?.user?.email || email); await fetchRegistrations();
     } catch (err) {
       loginError.textContent = err.message || "Invalid email or password."; loginError.classList.add("active");
     } finally { btn.disabled = false; btn.textContent = "Sign In to Dashboard"; }
@@ -298,7 +302,11 @@ tbody tr:hover{background:#fffbf5}
     if (rows.length === 0) {
       const tr = document.createElement("tr"), td = document.createElement("td");
       td.colSpan = 7; td.className = "empty-state";
-      td.textContent = allRegistrations.length === 0 ? "No squad registrations submitted yet." : "No registrations match your current search or filter.";
+      if (allRegistrations.length === 0) {
+        td.innerHTML = 'No squad registrations returned.' + (!isDemoMode && currentAdminEmail ? `<br><small>Signed in as <strong>${escapeHtml(currentAdminEmail)}</strong>. If registrations exist in Supabase, ensure your email is allowed by the SELECT RLS policy in <code>supabase-setup.sql</code> (currently restricted to <code>annaleelawork@gmail.com</code>).</small>` : "");
+      } else {
+        td.textContent = "No registrations match your current search or filter.";
+      }
       tr.appendChild(td); tbody.appendChild(tr); return;
     }
 

@@ -28,8 +28,8 @@ window.TIMEVERSE_CONFIG = {
     REGISTRATION_FEE_TEXT: "₹100 per person (₹400 per 4-member squad)",
 
     // 5. Confirmation Email Settings (EmailJS client-side)
-    ORGANIZER_EMAIL: "tantrautsav26@gmail.com",
-    EMAILJS_PUBLIC_KEY: "1-eWLNdXjKaaWLJ6l",
-    EMAILJS_SERVICE_ID: "tantrautsav26kp@",
-    EMAILJS_TEMPLATE_ID: "template_coknkiq"
+    ORGANIZER_EMAIL: "#tantrautsav26@gmail.com",
+    EMAILJS_PUBLIC_KEY: "#1-eWLNdXjKaaWLJ6l",
+    EMAILJS_SERVICE_ID: "#tantrautsav26kp@",
+    EMAILJS_TEMPLATE_ID: "#template_coknkiq"
 };
