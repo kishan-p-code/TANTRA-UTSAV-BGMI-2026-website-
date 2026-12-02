@@ -20,7 +20,7 @@ window.TIMEVERSE_CONFIG = {
     TEAM_SIZE_MAX: 4,
     FEE_PER_PERSON: 50,
     PAYMENT_QR_BY_SIZE: {
-        4: "./Qrcode%20400.jpeg"
+        4: "./Qrcode 200.jpeg"
     },
     PAYMENT_QR_IMAGE_URL: "./Qrcode 200.jpeg",
     UPI_ID: "sahilsingh272003-1@oksbi",
