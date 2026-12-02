@@ -171,7 +171,7 @@ input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(217,119,6,.15)
     <div class="header-meta">
       <span class="required-note">* Indicates required question</span>
       <span>Squad Size: 4 players</span>
-      <span>Fee: ₹400 / squad (₹100/person)</span>
+      <span>Fee: ₹200 / squad (₹50/person)</span>
       <span>Rooms: 412, 413, 415</span>
     </div>
   </div>
@@ -275,11 +275,11 @@ input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(217,119,6,.15)
       <div class="card team-members-card">
         <div class="chrono-step">Step 02 // Squad Roster</div>
         <h2 class="section-heading">Squad Members</h2>
-        <p class="section-sub">Every squad has exactly 4 players &bull; ₹100 per person (₹400 per squad).</p>
+        <p class="section-sub">Every squad has exactly 4 players &bull; ₹50 per person (₹200 per squad).</p>
 
         <div class="field-group">
           <label class="field-label">Squad size</label>
-          <div class="squad-lock">🎯 4 Players (Squad) &mdash; ₹400</div>
+          <div class="squad-lock">🎯 4 Players (Squad) &mdash; ₹200</div>
         </div>
 
         <div class="field-group">
@@ -309,11 +309,11 @@ input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(217,119,6,.15)
             <div class="qr-box" id="qrContainer" aria-label="Payment QR Code"></div>
             <div class="qr-details">
               <h3 id="payeeNameText">Tantra Utsav - Battle Beyond Time (BGMI)</h3>
-              <div class="fee-pill" id="feePill">4 Players • ₹400 (₹100/person)</div>
-              <p>₹100 per person &mdash; ₹400 per 4-player squad.</p>
+              <div class="fee-pill" id="feePill">4 Players • ₹200 (₹50/person)</div>
+              <p>₹50 per person &mdash; ₹200 per 4-player squad.</p>
               <div class="upi-actions">
                 <div class="upi-chip"><span>UPI ID: <span id="upiIdText"></span></span><button type="button" class="copy-btn" id="copyUpiBtn">Copy</button></div>
-                <a href="#" class="upi-app-btn" id="upiAppBtn">Pay ₹400 via UPI App &rarr;</a>
+                <a href="#" class="upi-app-btn" id="upiAppBtn">Pay ₹200 via UPI App &rarr;</a>
               </div>
             </div>
           </div>
@@ -379,7 +379,7 @@ input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(217,119,6,.15)
   // Payment config. Always BGMI: 4 players x fee per person
   const upiId = cfg.UPI_ID || "kishanprajpati154@okhdfcbank";
   const payeeName = "Tantra Utsav - Battle Beyond Time (BGMI)";
-  const feePerPerson = Number(cfg.FEE_PER_PERSON) > 0 ? Number(cfg.FEE_PER_PERSON) : 100;
+  const feePerPerson = Number(cfg.FEE_PER_PERSON) > 0 ? Number(cfg.FEE_PER_PERSON) : 50;
   const organizerEmail = cfg.ORGANIZER_EMAIL || "tantrautsav26@gmail.com";
   const totalFee = SQUAD_SIZE * feePerPerson;
   $("upiIdText").textContent = upiId;

@@ -18,14 +18,14 @@ window.TIMEVERSE_CONFIG = {
     // 4. Team Size & Payment QR / Fee Settings
     TEAM_SIZE_MIN: 4,
     TEAM_SIZE_MAX: 4,
-    FEE_PER_PERSON: 100,
+    FEE_PER_PERSON: 50,
     PAYMENT_QR_BY_SIZE: {
         4: "./Qrcode%20400.jpeg"
     },
     PAYMENT_QR_IMAGE_URL: "./Qrcode 400.jpeg",
     UPI_ID: "sahilsingh272003-1@oksbi",
     PAYEE_NAME: "Tantra Utsav - BATTLE BEYOND TIME",
-    REGISTRATION_FEE_TEXT: "₹100 per person (₹400 per 4-member squad)",
+    REGISTRATION_FEE_TEXT: "₹50 per person (₹200 per 4-member squad)",
 
     // 5. Confirmation Email Settings (EmailJS client-side)
     ORGANIZER_EMAIL: "#tantrautsav26@gmail.com",
