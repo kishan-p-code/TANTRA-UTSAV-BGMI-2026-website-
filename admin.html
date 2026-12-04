@@ -303,7 +303,7 @@ tbody tr:hover{background:#fffbf5}
       const tr = document.createElement("tr"), td = document.createElement("td");
       td.colSpan = 7; td.className = "empty-state";
       if (allRegistrations.length === 0) {
-        td.innerHTML = 'No squad registrations returned.' + (!isDemoMode && currentAdminEmail ? `<br><small>Signed in as <strong>${escapeHtml(currentAdminEmail)}</strong>. If registrations exist in Supabase, ensure your email is allowed by the SELECT RLS policy in <code>supabase-setup.sql</code> (currently restricted to <code>annaleelawork@gmail.com</code>).</small>` : "");
+        td.innerHTML = 'No squad registrations returned.' + (!isDemoMode && currentAdminEmail ? `<br><small>Signed in as <strong>${escapeHtml(currentAdminEmail)}</strong>. If registrations exist in Supabase, ensure your email is allowed by the SELECT RLS policy in <code>supabase-setup.sql</code> (allowed: <code>codexclub.alsj@gmail.com</code>, <code>annaleelawork@gmail.com</code>).</small>` : "");
       } else {
         td.textContent = "No registrations match your current search or filter.";
       }
